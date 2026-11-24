@@ -1,0 +1,23 @@
+name: Daily Job Radar
+
+on:
+  schedule:
+    - cron: '30 2 * * *' # Runs daily at 8:00 AM IST (02:30 UTC)
+  workflow_dispatch:      # Lets you trigger a test run manually anytime
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install --upgrade python-jobspy requests pandas
+      - name: Run scraper
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python fetch_jobs.py
