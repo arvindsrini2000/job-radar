@@ -18,7 +18,7 @@ DIRECT_CAREER_MAX_AGE_HOURS = 48
 STRICT_REQUIRE_EXPLICIT_YOE = False
 
 # ==============================================================================
-# 1. DIRECT CAREER SITE SLUGS (Greenhouse, Lever, Ashby) — Min 25L–75L+ Tier
+# 1. DIRECT CAREER SITE SLUGS (Greenhouse, Lever, Ashby) — ₹25 LPA+ Product Tier
 # ==============================================================================
 GREENHOUSE_BOARDS = {
     # Data, Distributed Systems & Databases
@@ -41,6 +41,7 @@ GREENHOUSE_BOARDS = {
     "ThoughtSpot": "thoughtspot",
     "Alation": "alation",
     "Celonis": "celonis",
+    "Acceldata": "acceldata",
     # Security & IAM
     "Okta": "okta",
     "Zscaler": "zscaler",
@@ -53,6 +54,7 @@ GREENHOUSE_BOARDS = {
     "Snyk": "snyk",
     "Abnormal AI": "abnormal",
     "Cloudflare": "cloudflare",
+    "Safe Security": "safesecurity",
     # DevTools, Cloud & Enterprise SaaS
     "BrowserStack": "browserstack",
     "Postman": "postman",
@@ -71,6 +73,8 @@ GREENHOUSE_BOARDS = {
     "Rippling": "rippling",
     "Samsara": "samsara",
     "Figma": "figma",
+    "Contentstack": "contentstack",
+    "Gupshup": "gupshup",
     # FinTech & Global Consumer Internet
     "Stripe": "stripe",
     "Razorpay": "razorpay",
@@ -116,6 +120,9 @@ LEVER_BOARDS = {
     "Zenoti": "zenoti",
     "HighRadius": "highradius",
     "Darwinbox": "darwinbox",
+    "Exotel": "exotel",
+    "LeadSquared": "leadsquared",
+    "Hasura": "hasura",
 }
 
 ASHBY_BOARDS = {
@@ -153,35 +160,41 @@ APPROVED_PRODUCT_COMPANIES = {
     "linkedin", "salesforce", "servicenow", "adobe", "oracle", "cisco",
     "nvidia", "qualcomm", "vmware", "broadcom", "netapp", "splunk",
     "snowflake", "datadog", "new relic", "amd", "micron", "samsung r&d",
-    "kla", "trimble", "genesys",
-    # FinTech, Banking Tech & Quant
+    "kla", "trimble", "genesys", "hewlett packard enterprise", "hpe",
+    "arista", "juniper", "fortinet", "check point", "radware",
+    # FinTech, Banking Tech, Credit & Quant
     "paypal", "intuit", "stripe", "phonepe", "razorpay", "cred", "groww",
     "zerodha", "visa", "mastercard", "american express", "goldman sachs",
     "morgan stanley", "jpmorgan", "wells fargo", "fidelity", "barclays",
-    "bny mellon", "d.e. shaw", "de shaw", "arcesium", "tower research",
-    "plaid", "wise", "revolut", "billdesk", "juspay", "cashfree", "setu",
-    "smallcase", "slice", "jupiter", "fi money", "bharatpe", "paytm",
-    "pine labs", "toast", "coinbase", "robinhood", "apexx",
-    # Consumer Internet, Mobility & E-Commerce
+    "bny mellon", "citi", "citibank", "societe generale", "ubs", "deutsche bank",
+    "standard chartered", "hsbc", "transunion", "experian", "equifax",
+    "d.e. shaw", "de shaw", "arcesium", "tower research", "plaid", "wise",
+    "revolut", "billdesk", "juspay", "cashfree", "setu", "smallcase", "slice",
+    "jupiter", "fi money", "bharatpe", "paytm", "pine labs", "toast",
+    "coinbase", "robinhood", "apexx", "youtrip", "zeta", "perfios",
+    # Consumer Internet, Mobility & Retail Tech
     "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
     "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
     "coupang", "airbnb", "walmart", "walmart global tech", "target", "tesco",
     "lowe's", "lowes", "udaan", "porter", "rapido", "ather energy",
     "urban company", "lenskart", "nykaa", "sharechat", "inmobi", "glance",
-    # Enterprise SaaS, Data, Infra & Security
+    "dailyhunt", "dream11", "games24x7", "skillz",
+    # Enterprise SaaS, Data, HealthTech & Security (₹25L+ Tier)
     "atlassian", "databricks", "confluent", "rubrik", "cohesity", "nutanix",
     "palo alto networks", "crowdstrike", "zscaler", "okta", "sailpoint",
     "cyberark", "proofpoint", "ping identity", "netskope", "sentinelone",
-    "druva", "wiz", "snyk", "abnormal", "nightfall", "harness", "postman",
-    "browserstack", "freshworks", "chargebee", "kissflow", "rocketlane",
-    "superops", "uniphore", "tekion", "sirion", "sprinklr", "thoughtspot",
-    "alation", "informatica", "teradata", "autodesk", "rippling", "celonis",
-    "yugabyte", "clickhouse", "singlestore", "mongodb", "cockroach labs",
-    "elastic", "fivetran", "grafana labs", "gitlab", "hashicorp", "twilio",
-    "cloudflare", "dropbox", "box", "docusign", "samsara", "figma",
-    "moengage", "clevertap", "whatfix", "amagi", "mindtickle", "zenoti",
-    "highradius", "darwinbox", "glean", "cohere", "anthropic", "openai",
-    "scale ai",
+    "druva", "wiz", "snyk", "abnormal", "nightfall", "safe security", "ivanti",
+    "hid", "assa abloy", "harness", "postman", "browserstack", "freshworks",
+    "chargebee", "kissflow", "rocketlane", "superops", "uniphore", "tekion",
+    "sirion", "sprinklr", "thoughtspot", "alation", "informatica", "teradata",
+    "autodesk", "rippling", "celonis", "yugabyte", "clickhouse", "singlestore",
+    "mongodb", "cockroach labs", "elastic", "fivetran", "grafana labs",
+    "gitlab", "hashicorp", "twilio", "cloudflare", "dropbox", "box",
+    "docusign", "samsara", "figma", "moengage", "clevertap", "whatfix",
+    "amagi", "mindtickle", "zenoti", "highradius", "darwinbox", "glean",
+    "cohere", "anthropic", "openai", "scale ai", "guidewire", "athenahealth",
+    "optum", "philips", "siemens healthineers", "ge healthcare", "nielsen",
+    "acceldata", "exotel", "epsilon", "sabre", "amadeus",
 }
 
 # Never show current employer or staffing/consulting traps
@@ -540,10 +553,10 @@ def main():
     ranked = sorted(combined.values(), key=lambda x: x["score"], reverse=True)[:30]
 
     if not ranked:
-        send_telegram("No new Tier-1 product backend roles (4–6 yrs) found today.")
+        send_telegram("No new product backend roles (₹25L+ tier, 4–6 yrs) found today.")
         return
 
-    lines = [f"<b>Daily Tier-1 Product Backend Roles ({len(ranked)} hits)</b>\n"]
+    lines = [f"<b>Daily Product Backend Roles — ₹25L+ Tier ({len(ranked)} hits)</b>\n"]
     for item in ranked:
         company = html.escape(item["company"])
         title = html.escape(item["title"])
