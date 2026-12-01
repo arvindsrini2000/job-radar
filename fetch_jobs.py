@@ -14,7 +14,7 @@ from jobspy import scrape_jobs
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-# Only pull direct career postings published/updated within this window
+# Pull direct career postings published/updated within the last 7 days (sheet deduplicates repeats)
 DIRECT_CAREER_MAX_AGE_HOURS = 48
 
 # Set True to require explicit 4-6 YoE mention; False also allows Senior/SDE-2/3/Lead titles when YoE is omitted
@@ -228,6 +228,7 @@ SEARCHES = [
 
 KEYWORD_WEIGHTS = {
     "java": 3,
+    "backend": 2,
     "distributed systems": 3,
     "apache spark": 3,
     "spark": 3,
@@ -361,12 +362,14 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
     matched = []
     for kw, (pattern, weight) in COMPILED_PATTERNS.items():
         in_title = bool(pattern.search(title))
-        in_desc = bool(pattern.search(desc))
+        in_desc = bool(pattern.search(desc)) if desc else False
         if in_title or in_desc:
             score += weight + (2 if in_title else 0)
             matched.append(kw.upper() if len(kw) <= 4 else kw.title())
 
-    if score < 5:
+    # Title-only LinkedIn rows lack full JD text, so require >= 4 pts there vs >= 6 pts with full JD
+    min_score = 4 if not desc.strip() else 6
+    if score < min_score:
         return None
 
     seen = set()
@@ -481,31 +484,39 @@ def fetch_all_direct_careers() -> list[dict]:
 
         for fut in as_completed(futures):
             results.extend(fut.result())
+    print(f"Direct career portals matched: {len(results)}")
     return results
 
 
 # ==============================================================================
-# ALLOWLISTED JOBSPY FETCHER (LinkedIn / Naukri)
+# ALLOWLISTED JOBSPY FETCHER (Naukri w/ descriptions + LinkedIn title-only)
 # ==============================================================================
 def fetch_allowlisted_boards() -> list[dict]:
     frames = []
-    for term, loc in SEARCHES:
-        try:
-            df = scrape_jobs(
-                site_name=["linkedin", "naukri"],
-                search_term=term,
-                location=loc,
-                results_wanted=15,
-                hours_old=24,
-                fetch_description=True,
-            )
-            if not df.empty:
-                frames.append(df)
-        except Exception as e:
-            print(f"Error scraping '{term}' in {loc}: {e}")
-        time.sleep(2.5)
+    # Split Naukri (bulk descriptions) vs LinkedIn (fetch_description=False avoids 429 burst blocks)
+    board_configs = [
+        (["naukri"], True),
+        (["linkedin"], False),
+    ]
+    for sites, get_desc in board_configs:
+        for term, loc in SEARCHES:
+            try:
+                df = scrape_jobs(
+                    site_name=sites,
+                    search_term=term,
+                    location=loc,
+                    results_wanted=20,
+                    hours_old=48,
+                    fetch_description=get_desc,
+                )
+                if not df.empty:
+                    frames.append(df)
+            except Exception as e:
+                print(f"Error scraping {sites} '{term}' in {loc}: {e}")
+            time.sleep(2.0)
 
     if not frames:
+        print("Job boards matched: 0")
         return []
 
     jobs = pd.concat(frames, ignore_index=True)
@@ -527,6 +538,7 @@ def fetch_allowlisted_boards() -> list[dict]:
         scored = score_role(company, title, loc, desc, url, site or "Job Board", exp_field)
         if scored:
             hits.append(scored)
+    print(f"Allowlisted job boards matched: {len(hits)}")
     return hits
 
 
@@ -543,16 +555,12 @@ def get_sheets_worksheet():
     return gc.open_by_key(sheet_id).worksheet("Applications")
 
 
-def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], int]:
-    """
-    Filters out jobs already present in the sheet's `Job Link` column,
-    appends brand-new jobs to `Applications`, and returns (new_jobs, appended_count).
-    """
+def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], str]:
     try:
         worksheet = get_sheets_worksheet()
         if worksheet is None:
-            print("Google Sheets secrets not configured; skipping sheet sync.")
-            return ranked_jobs, 0
+            print("Google Sheets secrets missing.")
+            return ranked_jobs, " • Sheet skipped (missing secrets)"
 
         # Column E (index 5) is `Job Link`
         existing_links = {
@@ -560,6 +568,7 @@ def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], int]:
             for u in worksheet.col_values(5)[1:]
             if u and u.strip()
         }
+        print(f"Google Sheets connected ({len(existing_links)} existing rows in Applications).")
 
         new_jobs = [
             item for item in ranked_jobs
@@ -567,7 +576,8 @@ def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], int]:
         ]
 
         if not new_jobs:
-            return [], 0
+            print("No unseen links to append to Google Sheet.")
+            return [], ""
 
         today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
         rows_to_append = []
@@ -587,12 +597,13 @@ def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], int]:
             ])
 
         worksheet.append_rows(rows_to_append, value_input_option="USER_ENTERED")
-        print(f"Appended {len(rows_to_append)} new roles to Google Sheet.")
-        return new_jobs, len(rows_to_append)
+        print(f"Appended {len(rows_to_append)} new rows to Google Sheet.")
+        return new_jobs, f" • Logged {len(rows_to_append)} to Sheet"
 
     except Exception as e:
-        print(f"Google Sheets sync failed (continuing with Telegram): {e}")
-        return ranked_jobs, 0
+        err = f"{type(e).__name__}: {str(e)[:120]}"
+        print(f"Google Sheets sync failed: {err}")
+        return ranked_jobs, f" • Sheet err ({html.escape(err)})"
 
 
 def send_telegram(text: str):
@@ -621,13 +632,12 @@ def main():
             combined[key] = item
 
     ranked = sorted(combined.values(), key=lambda x: x["score"], reverse=True)[:30]
-    new_jobs, sheet_count = sync_with_google_sheet(ranked)
+    new_jobs, sheet_badge = sync_with_google_sheet(ranked)
 
     if not new_jobs:
         send_telegram("No new unseen product backend roles (₹25L+ tier, 4–6 yrs) today.")
         return
 
-    sheet_badge = f" • Logged {sheet_count} to Sheet" if sheet_count else ""
     lines = [f"<b>Daily Product Backend Roles ({len(new_jobs)} new{sheet_badge})</b>\n"]
 
     for item in new_jobs:
