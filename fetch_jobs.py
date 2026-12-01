@@ -1,10 +1,13 @@
 import os
 import re
+import json
 import time
 import html
 import requests
 import pandas as pd
+import gspread
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from jobspy import scrape_jobs
 
@@ -197,7 +200,6 @@ APPROVED_PRODUCT_COMPANIES = {
     "acceldata", "exotel", "epsilon", "sabre", "amadeus",
 }
 
-# Never show current employer or staffing/consulting traps
 HARD_BLOCK_TERMS = [
     "zoho", "staffing", "recruiting", "recruitment", "consultancy",
     "global solutions", "global services", "tcs", "infosys", "wipro",
@@ -281,6 +283,10 @@ MIN_EXP_RE = re.compile(
 )
 
 
+def normalize_url(url: str) -> str:
+    return (url or "").split("?")[0].rstrip("/").strip()
+
+
 def strip_html(raw: str) -> str:
     if not raw:
         return ""
@@ -360,7 +366,6 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
             score += weight + (2 if in_title else 0)
             matched.append(kw.upper() if len(kw) <= 4 else kw.title())
 
-    # Require strong stack overlap (>= 5 pts)
     if score < 5:
         return None
 
@@ -373,7 +378,7 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
         "location": loc,
         "exp": exp_label,
         "tags": unique_matched[:6],
-        "url": url,
+        "url": normalize_url(url),
         "source": source,
     }
 
@@ -525,6 +530,71 @@ def fetch_allowlisted_boards() -> list[dict]:
     return hits
 
 
+# ==============================================================================
+# GOOGLE SHEETS SYNC (Deduplicates & Appends to `Applications` Tab)
+# ==============================================================================
+def get_sheets_worksheet():
+    sa_json = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    sheet_id = os.environ.get("JOB_TRACKER_SHEET_ID", "").strip()
+    if not sa_json or not sheet_id:
+        return None
+    creds_dict = json.loads(sa_json)
+    gc = gspread.service_account_from_dict(creds_dict)
+    return gc.open_by_key(sheet_id).worksheet("Applications")
+
+
+def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], int]:
+    """
+    Filters out jobs already present in the sheet's `Job Link` column,
+    appends brand-new jobs to `Applications`, and returns (new_jobs, appended_count).
+    """
+    try:
+        worksheet = get_sheets_worksheet()
+        if worksheet is None:
+            print("Google Sheets secrets not configured; skipping sheet sync.")
+            return ranked_jobs, 0
+
+        # Column E (index 5) is `Job Link`
+        existing_links = {
+            normalize_url(u)
+            for u in worksheet.col_values(5)[1:]
+            if u and u.strip()
+        }
+
+        new_jobs = [
+            item for item in ranked_jobs
+            if item["url"] and item["url"] not in existing_links
+        ]
+
+        if not new_jobs:
+            return [], 0
+
+        today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
+        rows_to_append = []
+        for item in new_jobs:
+            notes = f"[{item['source']}] Exp: {item['exp']} | Score: {item['score']} pts ({', '.join(item['tags'])})"
+            rows_to_append.append([
+                today_ist,          # Date Added
+                item["company"],    # Company
+                item["title"],      # Role Title
+                item["location"],   # Location
+                item["url"],        # Job Link
+                "",                 # Resume PDF
+                "",                 # Referrers Pinged
+                "Shortlisted",      # Status
+                today_ist,          # Last Updated
+                notes,              # Notes / Next Action
+            ])
+
+        worksheet.append_rows(rows_to_append, value_input_option="USER_ENTERED")
+        print(f"Appended {len(rows_to_append)} new roles to Google Sheet.")
+        return new_jobs, len(rows_to_append)
+
+    except Exception as e:
+        print(f"Google Sheets sync failed (continuing with Telegram): {e}")
+        return ranked_jobs, 0
+
+
 def send_telegram(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     requests.post(
@@ -543,7 +613,7 @@ def main():
     direct_hits = fetch_all_direct_careers()
     board_hits = fetch_allowlisted_boards()
 
-    # Deduplicate by (normalized company, title), prioritizing direct career links
+    # Deduplicate across sources, prioritizing Direct Career URLs
     combined = {}
     for item in direct_hits + board_hits:
         key = (item["company"].lower(), item["title"].lower())
@@ -551,13 +621,16 @@ def main():
             combined[key] = item
 
     ranked = sorted(combined.values(), key=lambda x: x["score"], reverse=True)[:30]
+    new_jobs, sheet_count = sync_with_google_sheet(ranked)
 
-    if not ranked:
-        send_telegram("No new product backend roles (₹25L+ tier, 4–6 yrs) found today.")
+    if not new_jobs:
+        send_telegram("No new unseen product backend roles (₹25L+ tier, 4–6 yrs) today.")
         return
 
-    lines = [f"<b>Daily Product Backend Roles — ₹25L+ Tier ({len(ranked)} hits)</b>\n"]
-    for item in ranked:
+    sheet_badge = f" • Logged {sheet_count} to Sheet" if sheet_count else ""
+    lines = [f"<b>Daily Product Backend Roles ({len(new_jobs)} new{sheet_badge})</b>\n"]
+
+    for item in new_jobs:
         company = html.escape(item["company"])
         title = html.escape(item["title"])
         loc = html.escape(item["location"])
