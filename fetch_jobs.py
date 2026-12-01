@@ -4,49 +4,214 @@ import time
 import html
 import requests
 import pandas as pd
+from datetime import datetime, timezone, timedelta
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from jobspy import scrape_jobs
 
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-# Set to True to drop JDs that do not explicitly state a number of years.
-# Set to False to also allow Senior/SDE-3/Lead titles when YoE is omitted.
-STRICT_REQUIRE_EXPLICIT_YOE = True
+# Only pull direct career postings published/updated within this window
+DIRECT_CAREER_MAX_AGE_HOURS = 48
 
-# Consulting, staffing, and non-product firms to exclude
-SKIP_COMPANIES = [
-    "tcs", "tata consultancy", "infosys", "wipro", "cognizant", "accenture",
-    "capgemini", "hcl", "tech mahindra", "deloitte", "ey", "pwc", "kpmg",
-    "mathco", "mu sigma", "tiger analytics", "fractal", "ltimindtree",
-    "mphasis", "persistent", "coforge", "ust", "zensar", "birlasoft",
-    "staffing", "recruiting", "recruitment", "consultancy", "talent"
+# Set True to require explicit 4-6 YoE mention; False also allows Senior/SDE-2/3/Lead titles when YoE is omitted
+STRICT_REQUIRE_EXPLICIT_YOE = False
+
+# ==============================================================================
+# 1. DIRECT CAREER SITE SLUGS (Greenhouse, Lever, Ashby) — Min 25L–75L+ Tier
+# ==============================================================================
+GREENHOUSE_BOARDS = {
+    # Data, Distributed Systems & Databases
+    "Databricks": "databricks",
+    "Confluent": "confluent",
+    "Rubrik": "rubrik",
+    "Cohesity": "cohesity",
+    "Nutanix": "nutanix",
+    "MongoDB": "mongodb",
+    "Cockroach Labs": "cockroachlabs",
+    "Yugabyte": "yugabyte",
+    "ClickHouse": "clickhouse",
+    "SingleStore": "singlestore",
+    "Elastic": "elastic",
+    "Fivetran": "fivetran",
+    "Starburst": "starburst",
+    "Dremio": "dremio",
+    "Airbyte": "airbyte",
+    "Temporal": "temporal",
+    "ThoughtSpot": "thoughtspot",
+    "Alation": "alation",
+    "Celonis": "celonis",
+    # Security & IAM
+    "Okta": "okta",
+    "Zscaler": "zscaler",
+    "CrowdStrike": "crowdstrike",
+    "Netskope": "netskope",
+    "SentinelOne": "sentinelone",
+    "Druva": "druva",
+    "Ping Identity": "pingidentity",
+    "SailPoint": "sailpoint",
+    "Snyk": "snyk",
+    "Abnormal AI": "abnormal",
+    "Cloudflare": "cloudflare",
+    # DevTools, Cloud & Enterprise SaaS
+    "BrowserStack": "browserstack",
+    "Postman": "postman",
+    "Harness": "harness",
+    "Grafana Labs": "grafanalabs",
+    "GitLab": "gitlab",
+    "HashiCorp": "hashicorp",
+    "LaunchDarkly": "launchdarkly",
+    "Amplitude": "amplitude",
+    "Braze": "braze",
+    "Twilio": "twilio",
+    "Dropbox": "dropbox",
+    "Box": "box",
+    "DocuSign": "docusign",
+    "6sense": "6sense",
+    "Rippling": "rippling",
+    "Samsara": "samsara",
+    "Figma": "figma",
+    # FinTech & Global Consumer Internet
+    "Stripe": "stripe",
+    "Razorpay": "razorpay",
+    "PhonePe": "phonepe",
+    "Coinbase": "coinbase",
+    "Robinhood": "robinhood",
+    "Toast": "toast",
+    "Coupang": "coupang",
+    "Agoda": "agoda",
+    "Airbnb": "airbnb",
+    "Pinterest": "pinterest",
+    "Reddit": "reddit",
+    "Discord": "discord",
+    "Wayfair": "wayfair",
+    "Instacart": "instacart",
+    "DoorDash": "doordash",
+    "Glean": "glean",
+}
+
+LEVER_BOARDS = {
+    "Atlassian": "atlassian",
+    "Grab": "grab",
+    "Gojek": "gojek",
+    "Swiggy": "swiggy",
+    "CRED": "cred",
+    "Meesho": "meesho",
+    "Juspay": "juspay",
+    "Cashfree": "cashfree",
+    "Paytm": "paytm",
+    "Slice": "slice",
+    "Smallcase": "smallcase",
+    "Freshworks": "freshworks",
+    "Chargebee": "chargebee",
+    "Plaid": "plaid",
+    "Spotify": "spotify",
+    "ShareChat": "sharechat",
+    "InMobi": "inmobi",
+    "MoEngage": "moengage",
+    "CleverTap": "clevertap",
+    "Whatfix": "whatfix",
+    "Amagi": "amagi",
+    "Mindtickle": "mindtickle",
+    "Zenoti": "zenoti",
+    "HighRadius": "highradius",
+    "Darwinbox": "darwinbox",
+}
+
+ASHBY_BOARDS = {
+    "Tekion": "Tekion",
+    "APEXX Global": "apexx",
+    "Harvey": "harvey",
+    "Ema": "ema",
+    "Cerebras": "cerebras",
+    "Sarvam AI": "sarvam",
+    "Anyscale": "anyscale",
+    "Ramp": "ramp",
+    "Deel": "deel",
+    "Linear": "linear",
+    "Notion": "notion",
+    "Perplexity": "perplexity",
+    "Retool": "retool",
+    "Vanta": "vanta",
+    "Cohere": "cohere",
+    "Pinecone": "pinecone",
+    "Weaviate": "weaviate",
+    "Qdrant": "qdrant",
+    "Neon": "neon",
+    "Supabase": "supabase",
+    "Cursor": "cursor",
+    "ElevenLabs": "elevenlabs",
+    "Crusoe": "crusoe",
+}
+
+# ==============================================================================
+# 2. STRICT ALLOWLIST FOR LINKEDIN / NAUKRI (Workday & Custom Career Portals)
+# ==============================================================================
+APPROVED_PRODUCT_COMPANIES = {
+    # Big Tech, Cloud & Semiconductors (Bengaluru & Chennai)
+    "amazon", "microsoft", "google", "apple", "meta", "netflix", "uber",
+    "linkedin", "salesforce", "servicenow", "adobe", "oracle", "cisco",
+    "nvidia", "qualcomm", "vmware", "broadcom", "netapp", "splunk",
+    "snowflake", "datadog", "new relic", "amd", "micron", "samsung r&d",
+    "kla", "trimble", "genesys",
+    # FinTech, Banking Tech & Quant
+    "paypal", "intuit", "stripe", "phonepe", "razorpay", "cred", "groww",
+    "zerodha", "visa", "mastercard", "american express", "goldman sachs",
+    "morgan stanley", "jpmorgan", "wells fargo", "fidelity", "barclays",
+    "bny mellon", "d.e. shaw", "de shaw", "arcesium", "tower research",
+    "plaid", "wise", "revolut", "billdesk", "juspay", "cashfree", "setu",
+    "smallcase", "slice", "jupiter", "fi money", "bharatpe", "paytm",
+    "pine labs", "toast", "coinbase", "robinhood", "apexx",
+    # Consumer Internet, Mobility & E-Commerce
+    "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
+    "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
+    "coupang", "airbnb", "walmart", "walmart global tech", "target", "tesco",
+    "lowe's", "lowes", "udaan", "porter", "rapido", "ather energy",
+    "urban company", "lenskart", "nykaa", "sharechat", "inmobi", "glance",
+    # Enterprise SaaS, Data, Infra & Security
+    "atlassian", "databricks", "confluent", "rubrik", "cohesity", "nutanix",
+    "palo alto networks", "crowdstrike", "zscaler", "okta", "sailpoint",
+    "cyberark", "proofpoint", "ping identity", "netskope", "sentinelone",
+    "druva", "wiz", "snyk", "abnormal", "nightfall", "harness", "postman",
+    "browserstack", "freshworks", "chargebee", "kissflow", "rocketlane",
+    "superops", "uniphore", "tekion", "sirion", "sprinklr", "thoughtspot",
+    "alation", "informatica", "teradata", "autodesk", "rippling", "celonis",
+    "yugabyte", "clickhouse", "singlestore", "mongodb", "cockroach labs",
+    "elastic", "fivetran", "grafana labs", "gitlab", "hashicorp", "twilio",
+    "cloudflare", "dropbox", "box", "docusign", "samsara", "figma",
+    "moengage", "clevertap", "whatfix", "amagi", "mindtickle", "zenoti",
+    "highradius", "darwinbox", "glean", "cohere", "anthropic", "openai",
+    "scale ai",
+}
+
+# Never show current employer or staffing/consulting traps
+HARD_BLOCK_TERMS = [
+    "zoho", "staffing", "recruiting", "recruitment", "consultancy",
+    "global solutions", "global services", "tcs", "infosys", "wipro",
+    "cognizant", "accenture", "capgemini", "hcl", "deloitte", "ey", "pwc", "kpmg"
 ]
 
-# Titles to exclude (wrong domain or mismatched seniority)
 SKIP_TITLE_TERMS = [
     "intern", "internship", "fresher", "trainee", "junior", "entry level",
     "sde-1", "sde 1", "swe i", "frontend", "front-end", "react", "angular",
     "ui/ux", "ios", "android", "flutter", "qa", "quality assurance", "sdet",
     "automation test", "manual test", "devops", "site reliability", "sre",
     "data analyst", "business analyst", "sap", "salesforce", "servicenow",
-    ".net", "php", "ruby", "director", "vp ", "vice president", "head of",
-    "principal", "distinguished", "architect"
+    ".net", "php", "ruby", "japanese", "director", "vp ", "vice president",
+    "head of", "principal", "distinguished", "architect"
 ]
 
-# Targeted search queries across Bengaluru & Chennai
+TARGET_LOCATIONS = ("bengaluru", "bangalore", "chennai")
+
 SEARCHES = [
-    ("Backend Engineer Java 4-6 years", "Bengaluru"),
-    ("Backend Engineer Java 4-6 years", "Chennai"),
     ("Senior Backend Engineer Java", "Bengaluru"),
     ("Senior Backend Engineer Java", "Chennai"),
-    ("Distributed Systems Backend Engineer", "Bengaluru"),
-    ("Backend Engineer Spark Kafka", "Bengaluru"),
-    ("IAM Security Backend Engineer", "Bengaluru"),
+    ("Backend Engineer Distributed Systems", "Bengaluru"),
+    ("Backend Engineer Distributed Systems", "Chennai"),
+    ("Software Engineer Backend Java", "Bengaluru"),
 ]
 
-# Weighted keywords mapped directly from your resume
 KEYWORD_WEIGHTS = {
-    # Core stack & domain (+3 pts)
     "java": 3,
     "distributed systems": 3,
     "apache spark": 3,
@@ -62,8 +227,6 @@ KEYWORD_WEIGHTS = {
     "high throughput": 3,
     "high-throughput": 3,
     "batch processing": 3,
-
-    # Architecture, databases & infra (+2 pts)
     "spring boot": 2,
     "kafka": 2,
     "redis": 2,
@@ -82,8 +245,6 @@ KEYWORD_WEIGHTS = {
     "protobuf": 2,
     "docker": 2,
     "sql": 1,
-
-    # AI / LLM exposure (+2 pts)
     "rag": 2,
     "retrieval-augmented": 2,
     "langchain": 2,
@@ -97,7 +258,6 @@ COMPILED_PATTERNS = {
     for kw, weight in KEYWORD_WEIGHTS.items()
 }
 
-# Regex patterns for experience extraction
 RANGE_EXP_RE = re.compile(
     r"\b(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
@@ -108,42 +268,52 @@ MIN_EXP_RE = re.compile(
 )
 
 
-def clean_str(val) -> str:
-    return "" if pd.isna(val) else str(val).strip()
+def strip_html(raw: str) -> str:
+    if not raw:
+        return ""
+    text = html.unescape(raw)
+    return re.sub(r"<[^>]+>", " ", text)
 
 
-def check_experience_fit(title: str, desc: str, exp_field: str):
-    """
-    Strictly validates experience around 4-6 years.
-    Returns (is_fit: bool, label: str).
-    """
+def is_target_location(loc: str) -> bool:
+    low = (loc or "").lower()
+    return any(city in low for city in TARGET_LOCATIONS)
+
+
+def is_approved_product_company(company: str) -> bool:
+    low = (company or "").lower().strip()
+    if not low or any(bad in low for bad in HARD_BLOCK_TERMS):
+        return False
+    return any(
+        re.search(rf"\b{re.escape(brand)}\b", low)
+        for brand in APPROVED_PRODUCT_COMPANIES
+    )
+
+
+def check_experience_fit(title: str, desc: str, exp_field: str = ""):
     combined = f"{exp_field}\n{title}\n{desc}"
-
     target_labels = []
     saw_junior_only = False
 
-    # 1. Inspect explicit ranges (e.g., "4-6 years", "3-5 yrs", "7-10 years")
     for low_s, high_s in RANGE_EXP_RE.findall(combined):
         low, high = int(low_s), int(high_s)
         if low >= 7:
-            return False, ""  # Too senior
+            return False, ""
         if 3 <= low <= 6 and 4 <= high <= 8:
             target_labels.append(f"{low}-{high} yrs")
         elif high <= 3:
             saw_junior_only = True
 
-    # 2. Inspect minimum/plus statements (e.g., "4+ years", "minimum 5 yrs", "7+ years")
     for g1, g2 in MIN_EXP_RE.findall(combined):
         val = int(g1 or g2)
         if val >= 7:
-            return False, ""  # Too senior
+            return False, ""
         if 4 <= val <= 6:
             target_labels.append(f"{val}+ yrs")
         elif val <= 3:
             saw_junior_only = True
 
     if target_labels:
-        # Deduplicate preserving order
         seen = set()
         unique_labels = [x for x in target_labels if not (x in seen or seen.add(x))]
         return True, unique_labels[0]
@@ -151,13 +321,195 @@ def check_experience_fit(title: str, desc: str, exp_field: str):
     if saw_junior_only:
         return False, ""
 
-    # 3. Fallback when JD omits numeric years completely
     if not STRICT_REQUIRE_EXPLICIT_YOE:
         title_l = title.lower()
-        if any(t in title_l for t in ["sde-2", "sde 2", "sde-3", "sde 3", "swe iii", "senior", "lead"]):
-            return True, "Unspecified (Title Fit)"
+        if any(t in title_l for t in ["sde-2", "sde 2", "sde-3", "sde 3", "swe iii", "senior", "lead", "backend"]):
+            return True, "Unspecified (Senior/Backend)"
 
     return False, ""
+
+
+def score_role(company: str, title: str, loc: str, desc: str, url: str, source: str, exp_field: str = ""):
+    title_lower = title.lower()
+    if any(skip in title_lower for skip in SKIP_TITLE_TERMS):
+        return None
+
+    exp_ok, exp_label = check_experience_fit(title, desc, exp_field)
+    if not exp_ok:
+        return None
+
+    score = 0
+    matched = []
+    for kw, (pattern, weight) in COMPILED_PATTERNS.items():
+        in_title = bool(pattern.search(title))
+        in_desc = bool(pattern.search(desc))
+        if in_title or in_desc:
+            score += weight + (2 if in_title else 0)
+            matched.append(kw.upper() if len(kw) <= 4 else kw.title())
+
+    # Require strong stack overlap (>= 5 pts)
+    if score < 5:
+        return None
+
+    seen = set()
+    unique_matched = [m for m in matched if not (m in seen or seen.add(m))]
+    return {
+        "score": score,
+        "company": company,
+        "title": title,
+        "location": loc,
+        "exp": exp_label,
+        "tags": unique_matched[:6],
+        "url": url,
+        "source": source,
+    }
+
+
+# ==============================================================================
+# DIRECT ATS FETCHERS
+# ==============================================================================
+def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
+    hits = []
+    url = f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
+    try:
+        resp = requests.get(url, timeout=10)
+        if resp.status_code != 200:
+            return hits
+        for job in resp.json().get("jobs", []):
+            loc = (job.get("location") or {}).get("name", "")
+            if not is_target_location(loc):
+                continue
+            updated = job.get("updated_at")
+            if updated:
+                dt = datetime.fromisoformat(updated.replace("Z", "+00:00"))
+                if dt < cutoff:
+                    continue
+            title = job.get("title", "")
+            desc = strip_html(job.get("content", ""))
+            job_url = job.get("absolute_url", "")
+            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            if scored:
+                hits.append(scored)
+    except Exception:
+        pass
+    return hits
+
+
+def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
+    hits = []
+    url = f"https://api.lever.co/v0/postings/{slug}?mode=json"
+    try:
+        resp = requests.get(url, timeout=10)
+        if resp.status_code != 200:
+            return hits
+        for job in resp.json():
+            loc = (job.get("categories") or {}).get("location", "")
+            if not is_target_location(loc):
+                continue
+            created_ms = job.get("createdAt")
+            if created_ms:
+                dt = datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc)
+                if dt < cutoff:
+                    continue
+            title = job.get("text", "")
+            desc = strip_html(job.get("descriptionPlain") or job.get("description", ""))
+            job_url = job.get("hostedUrl", "")
+            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            if scored:
+                hits.append(scored)
+    except Exception:
+        pass
+    return hits
+
+
+def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
+    hits = []
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{slug}"
+    try:
+        resp = requests.get(url, timeout=10)
+        if resp.status_code != 200:
+            return hits
+        for job in resp.json().get("jobs", []):
+            loc = job.get("location", "")
+            if not is_target_location(loc):
+                continue
+            pub = job.get("publishedAt")
+            if pub:
+                dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
+                if dt < cutoff:
+                    continue
+            title = job.get("title", "")
+            desc = strip_html(job.get("descriptionPlain") or job.get("descriptionHtml", ""))
+            job_url = job.get("jobUrl", "")
+            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            if scored:
+                hits.append(scored)
+    except Exception:
+        pass
+    return hits
+
+
+def fetch_all_direct_careers() -> list[dict]:
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=DIRECT_CAREER_MAX_AGE_HOURS)
+    results = []
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        futures = []
+        for comp, slug in GREENHOUSE_BOARDS.items():
+            futures.append(pool.submit(fetch_greenhouse, comp, slug, cutoff))
+        for comp, slug in LEVER_BOARDS.items():
+            futures.append(pool.submit(fetch_lever, comp, slug, cutoff))
+        for comp, slug in ASHBY_BOARDS.items():
+            futures.append(pool.submit(fetch_ashby, comp, slug, cutoff))
+
+        for fut in as_completed(futures):
+            results.extend(fut.result())
+    return results
+
+
+# ==============================================================================
+# ALLOWLISTED JOBSPY FETCHER (LinkedIn / Naukri)
+# ==============================================================================
+def fetch_allowlisted_boards() -> list[dict]:
+    frames = []
+    for term, loc in SEARCHES:
+        try:
+            df = scrape_jobs(
+                site_name=["linkedin", "naukri"],
+                search_term=term,
+                location=loc,
+                results_wanted=15,
+                hours_old=24,
+                fetch_description=True,
+            )
+            if not df.empty:
+                frames.append(df)
+        except Exception as e:
+            print(f"Error scraping '{term}' in {loc}: {e}")
+        time.sleep(2.5)
+
+    if not frames:
+        return []
+
+    jobs = pd.concat(frames, ignore_index=True)
+    jobs = jobs.drop_duplicates(subset=["job_url"])
+
+    hits = []
+    for _, row in jobs.iterrows():
+        company = "" if pd.isna(row.get("company")) else str(row.get("company")).strip()
+        if not is_approved_product_company(company):
+            continue
+
+        title = "" if pd.isna(row.get("title")) else str(row.get("title")).strip()
+        loc = "" if pd.isna(row.get("location")) else str(row.get("location")).strip()
+        desc = "" if pd.isna(row.get("description")) else str(row.get("description")).strip()
+        exp_field = "" if pd.isna(row.get("experience")) else str(row.get("experience")).strip()
+        url = "" if pd.isna(row.get("job_url")) else str(row.get("job_url")).strip()
+        site = "" if pd.isna(row.get("site")) else str(row.get("site")).strip().title()
+
+        scored = score_role(company, title, loc, desc, url, site or "Job Board", exp_field)
+        if scored:
+            hits.append(scored)
+    return hits
 
 
 def send_telegram(text: str):
@@ -174,92 +526,36 @@ def send_telegram(text: str):
     )
 
 
-def evaluate_job(row):
-    title = clean_str(row.get("title"))
-    company = clean_str(row.get("company"))
-    desc = clean_str(row.get("description"))
-    exp_field = clean_str(row.get("experience"))
-
-    title_lower = title.lower()
-    company_lower = company.lower()
-
-    if any(skip in company_lower for skip in SKIP_COMPANIES):
-        return 0, [], ""
-
-    if any(skip in title_lower for skip in SKIP_TITLE_TERMS):
-        return 0, [], ""
-
-    exp_ok, exp_label = check_experience_fit(title, desc, exp_field)
-    if not exp_ok:
-        return 0, [], ""
-
-    score = 0
-    matched = []
-
-    for kw, (pattern, weight) in COMPILED_PATTERNS.items():
-        in_title = bool(pattern.search(title))
-        in_desc = bool(pattern.search(desc))
-
-        if in_title or in_desc:
-            score += weight + (2 if in_title else 0)
-            matched.append(kw.upper() if len(kw) <= 4 else kw.title())
-
-    seen = set()
-    unique_matched = [m for m in matched if not (m in seen or seen.add(m))]
-    return score, unique_matched[:6], exp_label
-
-
 def main():
-    frames = []
-    for term, loc in SEARCHES:
-        try:
-            df = scrape_jobs(
-                site_name=["linkedin", "indeed", "naukri"],
-                search_term=term,
-                location=loc,
-                results_wanted=12,
-                hours_old=24,
-                country_indeed="India",
-                fetch_description=True,
-            )
-            if not df.empty:
-                frames.append(df)
-        except Exception as e:
-            print(f"Error scraping '{term}' in {loc}: {e}")
-        time.sleep(3)
+    direct_hits = fetch_all_direct_careers()
+    board_hits = fetch_allowlisted_boards()
 
-    if not frames:
-        send_telegram("No new matching jobs found in the last 24h.")
+    # Deduplicate by (normalized company, title), prioritizing direct career links
+    combined = {}
+    for item in direct_hits + board_hits:
+        key = (item["company"].lower(), item["title"].lower())
+        if key not in combined or item["source"] == "Direct Career":
+            combined[key] = item
+
+    ranked = sorted(combined.values(), key=lambda x: x["score"], reverse=True)[:30]
+
+    if not ranked:
+        send_telegram("No new Tier-1 product backend roles (4–6 yrs) found today.")
         return
 
-    jobs = pd.concat(frames, ignore_index=True)
-    jobs = jobs.drop_duplicates(subset=["job_url"])
-    jobs = jobs.drop_duplicates(subset=["company", "title"])
-
-    scored_rows = []
-    for _, row in jobs.iterrows():
-        score, tags, exp_label = evaluate_job(row)
-        if score >= 5:
-            scored_rows.append((score, tags, exp_label, row))
-
-    if not scored_rows:
-        send_telegram("No 4–6 yr backend product roles matched your stack in the last 24h.")
-        return
-
-    scored_rows.sort(key=lambda x: x[0], reverse=True)
-    top_jobs = scored_rows[:20]
-
-    lines = [f"<b>Daily 4–6 Yr Backend Roles ({len(top_jobs)} hits)</b>\n"]
-    for score, tags, exp_label, row in top_jobs:
-        title = html.escape(clean_str(row.get("title")) or "Role")
-        company = html.escape(clean_str(row.get("company")) or "Unknown")
-        loc = html.escape(clean_str(row.get("location")))
-        link = clean_str(row.get("job_url"))
-        tag_str = html.escape(", ".join(tags))
+    lines = [f"<b>Daily Tier-1 Product Backend Roles ({len(ranked)} hits)</b>\n"]
+    for item in ranked:
+        company = html.escape(item["company"])
+        title = html.escape(item["title"])
+        loc = html.escape(item["location"])
+        exp = html.escape(item["exp"])
+        source = html.escape(item["source"])
+        tags = html.escape(", ".join(item["tags"]))
+        link = item["url"]
 
         lines.append(
             f"• <b>{company}</b> — {title} ({loc})\n"
-            f"  <i>Exp: {html.escape(exp_label)} | Match ({score} pts): {tag_str}</i>\n"
+            f"  <i>[{source}] Exp: {exp} | Match ({item['score']} pts): {tags}</i>\n"
             f"  <a href='{link}'>Apply / View JD</a>"
         )
 
