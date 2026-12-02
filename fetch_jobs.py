@@ -14,7 +14,7 @@ from jobspy import scrape_jobs
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-# Pull direct career postings published/updated within the last 7 days (sheet deduplicates repeats)
+# Pull direct career postings published/updated within the last 48 hours
 DIRECT_CAREER_MAX_AGE_HOURS = 48
 
 # Set True to require explicit 4-6 YoE mention; False also allows Senior/SDE-2/3/Lead titles when YoE is omitted
@@ -207,13 +207,30 @@ HARD_BLOCK_TERMS = [
 ]
 
 SKIP_TITLE_TERMS = [
+    # Junior / Intern / Seniority Mismatches
     "intern", "internship", "fresher", "trainee", "junior", "entry level",
-    "sde-1", "sde 1", "swe i", "frontend", "front-end", "react", "angular",
-    "ui/ux", "ios", "android", "flutter", "qa", "quality assurance", "sdet",
-    "automation test", "manual test", "devops", "site reliability", "sre",
-    "data analyst", "business analyst", "sap", "salesforce", "servicenow",
-    ".net", "php", "ruby", "japanese", "director", "vp ", "vice president",
-    "head of", "principal", "distinguished", "architect"
+    "sde-1", "sde 1", "swe i", "director", "vp ", "vice president",
+    "head of", "principal", "distinguished", "architect",
+    # Frontend / Mobile / Full-Stack
+    "frontend", "front-end", "full stack", "fullstack", "full-stack",
+    "react", "angular", "ui/ux", "ios", "android", "flutter",
+    # QA / SDET / Test
+    "qa", "quality assurance", "sdet", "automation test", "manual test",
+    "test engineer", "verification", "validation",
+    # Database / Reliability / Infra / Ops / SRE (Non-Core Backend SWE)
+    "database reliability", "dbre", "database engineer", "database administrator",
+    "dba", "reliability engineer", "site reliability", "sre", "devops",
+    "devsecops", "secops", "mlops", "infrastructure engineer", "infra engineer",
+    "production engineer", "operations engineer", "systems administrator",
+    "sysadmin", "release engineer", "build engineer", "network engineer",
+    "security engineer", "cybersecurity",
+    # Analytics / Support / Solutions / Low-Code / Hardware
+    "data analyst", "business analyst", "analytics engineer", "bi engineer",
+    "support engineer", "technical support", "solutions engineer",
+    "sales engineer", "presales", "pre-sales", "field engineer",
+    "implementation engineer", "deployment engineer", "customer engineer",
+    "sap", "salesforce", "servicenow", ".net", "php", "ruby", "japanese",
+    "firmware", "embedded", "hardware", "asic", "fpga"
 ]
 
 TARGET_LOCATIONS = ("bengaluru", "bangalore", "chennai")
@@ -225,6 +242,12 @@ SEARCHES = [
     ("Backend Engineer Distributed Systems", "Chennai"),
     ("Software Engineer Backend Java", "Bengaluru"),
 ]
+
+# Full-JD postings must match at least one core backend development keyword
+CORE_BACKEND_RE = re.compile(
+    r"\b(?:java|backend|back-end|microservices|restful|grpc|spring boot)\b",
+    re.IGNORECASE,
+)
 
 KEYWORD_WEIGHTS = {
     "java": 3,
@@ -354,8 +377,16 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
     if any(skip in title_lower for skip in SKIP_TITLE_TERMS):
         return None
 
+    # Block standalone "Data Engineer" roles unless explicitly Backend-focused
+    if "data engineer" in title_lower and "backend" not in title_lower:
+        return None
+
     exp_ok, exp_label = check_experience_fit(title, desc, exp_field)
     if not exp_ok:
+        return None
+
+    # Require at least one core backend development keyword when full JD text is present
+    if desc.strip() and not CORE_BACKEND_RE.search(f"{title}\n{desc}"):
         return None
 
     score = 0
@@ -493,7 +524,6 @@ def fetch_all_direct_careers() -> list[dict]:
 # ==============================================================================
 def fetch_allowlisted_boards() -> list[dict]:
     frames = []
-    # Split Naukri (bulk descriptions) vs LinkedIn (fetch_description=False avoids 429 burst blocks)
     board_configs = [
         (["naukri"], True),
         (["linkedin"], False),
