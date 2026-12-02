@@ -1,25 +1,37 @@
-name: Daily Job Radar
+name: Daily Backend Job Hunter & Resume Tailor
 
 on:
   schedule:
-    - cron: '30 2 * * *' # Runs daily at 8:00 AM IST (02:30 UTC)
-  workflow_dispatch:      # Lets you trigger a test run manually anytime
+    - cron: "30 3 * * *"   # Runs daily at 9:00 AM IST
+  workflow_dispatch:         # Allows manual test runs from the Actions tab
 
 jobs:
-  scrape:
+  scrape-and-tailor:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Install dependencies
-        run: pip install --upgrade python-jobspy requests pandas gspread
-      - name: Run scraper
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Inter font for exact Typst layout
+        run: sudo apt-get update && sudo apt-get install -y fonts-inter
+
+      - name: Install Typst CLI
+        uses: typst-community/setup-typst@v5
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run job fetcher, resume tailor & notifications
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           JOB_TRACKER_SHEET_ID: ${{ secrets.JOB_TRACKER_SHEET_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python fetch_jobs.py
