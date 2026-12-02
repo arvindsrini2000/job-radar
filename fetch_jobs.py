@@ -3,22 +3,37 @@ import re
 import json
 import time
 import html
-import requests
-import pandas as pd
-import gspread
+import subprocess
+from pathlib import Path
 from urllib.parse import quote
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# Bypass shell/system HTTP proxies before importing network/GenAI libraries
+for proxy_var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
+    os.environ.pop(proxy_var, None)
+
+import requests
+import pandas as pd
+import gspread
+from bs4 import BeautifulSoup
 from jobspy import scrape_jobs
+from pypdf import PdfReader
+from google import genai
+from google.genai import types
+from google.genai.errors import APIError
+from pydantic import BaseModel
+
+BASE_DIR = Path(__file__).resolve().parent
+TEMPLATE_FILE = BASE_DIR / "resume.typ"
+SCRATCHPAD_FILE = BASE_DIR / "master_bullets.md"
+BUILD_DIR = BASE_DIR / ".build"
 
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-# Pull direct career postings published/updated within the last 48 hours
 DIRECT_CAREER_MAX_AGE_HOURS = 48
-
-# Set True to require explicit 4-6 YoE mention; False also allows Senior/SDE-2/3/Lead titles when YoE is omitted
 STRICT_REQUIRE_EXPLICIT_YOE = False
 
 # ==============================================================================
@@ -155,18 +170,13 @@ ASHBY_BOARDS = {
     "Crusoe": "crusoe",
 }
 
-# ==============================================================================
-# 2. STRICT ALLOWLIST FOR LINKEDIN / NAUKRI (Workday & Custom Career Portals)
-# ==============================================================================
 APPROVED_PRODUCT_COMPANIES = {
-    # Big Tech, Cloud & Semiconductors (Bengaluru & Chennai)
     "amazon", "microsoft", "google", "apple", "meta", "netflix", "uber",
     "linkedin", "salesforce", "servicenow", "adobe", "oracle", "cisco",
     "nvidia", "qualcomm", "vmware", "broadcom", "netapp", "splunk",
     "snowflake", "datadog", "new relic", "amd", "micron", "samsung r&d",
     "kla", "trimble", "genesys", "hewlett packard enterprise", "hpe",
     "arista", "juniper", "fortinet", "check point", "radware",
-    # FinTech, Banking Tech, Credit & Quant
     "paypal", "intuit", "stripe", "phonepe", "razorpay", "cred", "groww",
     "zerodha", "visa", "mastercard", "american express", "goldman sachs",
     "morgan stanley", "jpmorgan", "wells fargo", "fidelity", "barclays",
@@ -176,14 +186,12 @@ APPROVED_PRODUCT_COMPANIES = {
     "revolut", "billdesk", "juspay", "cashfree", "setu", "smallcase", "slice",
     "jupiter", "fi money", "bharatpe", "paytm", "pine labs", "toast",
     "coinbase", "robinhood", "apexx", "youtrip", "zeta", "perfios",
-    # Consumer Internet, Mobility & Retail Tech
     "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
     "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
     "coupang", "airbnb", "walmart", "walmart global tech", "target", "tesco",
     "lowe's", "lowes", "udaan", "porter", "rapido", "ather energy",
     "urban company", "lenskart", "nykaa", "sharechat", "inmobi", "glance",
     "dailyhunt", "dream11", "games24x7", "skillz",
-    # Enterprise SaaS, Data, HealthTech & Security (₹25L+ Tier)
     "atlassian", "databricks", "confluent", "rubrik", "cohesity", "nutanix",
     "palo alto networks", "crowdstrike", "zscaler", "okta", "sailpoint",
     "cyberark", "proofpoint", "ping identity", "netskope", "sentinelone",
@@ -208,24 +216,19 @@ HARD_BLOCK_TERMS = [
 ]
 
 SKIP_TITLE_TERMS = [
-    # Junior / Intern / Seniority Mismatches
     "intern", "internship", "fresher", "trainee", "junior", "entry level",
     "sde-1", "sde 1", "swe i", "director", "vp ", "vice president",
     "head of", "principal", "distinguished", "architect",
-    # Frontend / Mobile / Full-Stack
     "frontend", "front-end", "full stack", "fullstack", "full-stack",
     "react", "angular", "ui/ux", "ios", "android", "flutter",
-    # QA / SDET / Test
     "qa", "quality assurance", "sdet", "automation test", "manual test",
     "test engineer", "verification", "validation",
-    # Database / Reliability / Infra / Ops / SRE (Non-Core Backend SWE)
     "database reliability", "dbre", "database engineer", "database administrator",
     "dba", "reliability engineer", "site reliability", "sre", "devops",
     "devsecops", "secops", "mlops", "infrastructure engineer", "infra engineer",
     "production engineer", "operations engineer", "systems administrator",
     "sysadmin", "release engineer", "build engineer", "network engineer",
     "security engineer", "cybersecurity",
-    # Analytics / Support / Solutions / Low-Code / Hardware
     "data analyst", "business analyst", "analytics engineer", "bi engineer",
     "support engineer", "technical support", "solutions engineer",
     "sales engineer", "presales", "pre-sales", "field engineer",
@@ -244,53 +247,23 @@ SEARCHES = [
     ("Software Engineer Backend Java", "Bengaluru"),
 ]
 
-# Full-JD postings must match at least one core backend development keyword
 CORE_BACKEND_RE = re.compile(
     r"\b(?:java|backend|back-end|microservices|restful|grpc|spring boot)\b",
     re.IGNORECASE,
 )
 
 KEYWORD_WEIGHTS = {
-    "java": 3,
-    "backend": 2,
-    "distributed systems": 3,
-    "apache spark": 3,
-    "spark": 3,
-    "iam": 3,
-    "identity and access": 3,
-    "rbac": 3,
-    "authorization": 3,
-    "concurrency": 3,
-    "multithreading": 3,
-    "thread safety": 3,
-    "microservices": 3,
-    "high throughput": 3,
-    "high-throughput": 3,
-    "batch processing": 3,
-    "spring boot": 2,
-    "kafka": 2,
-    "redis": 2,
-    "mysql": 2,
-    "postgresql": 2,
-    "postgres": 2,
-    "pgvector": 2,
-    "elasticsearch": 2,
-    "hdfs": 2,
-    "cqrs": 2,
-    "event-driven": 2,
-    "event driven": 2,
-    "hexagonal": 2,
-    "idempotent": 2,
-    "protocol buffers": 2,
-    "protobuf": 2,
-    "docker": 2,
-    "sql": 1,
-    "rag": 2,
-    "retrieval-augmented": 2,
-    "langchain": 2,
-    "langchain4j": 2,
-    "multi-agent": 2,
-    "llm": 2,
+    "java": 3, "backend": 2, "distributed systems": 3, "apache spark": 3,
+    "spark": 3, "iam": 3, "identity and access": 3, "rbac": 3,
+    "authorization": 3, "concurrency": 3, "multithreading": 3,
+    "thread safety": 3, "microservices": 3, "high throughput": 3,
+    "high-throughput": 3, "batch processing": 3, "spring boot": 2,
+    "kafka": 2, "redis": 2, "mysql": 2, "postgresql": 2, "postgres": 2,
+    "pgvector": 2, "elasticsearch": 2, "hdfs": 2, "cqrs": 2,
+    "event-driven": 2, "event driven": 2, "hexagonal": 2, "idempotent": 2,
+    "protocol buffers": 2, "protobuf": 2, "docker": 2, "sql": 1,
+    "rag": 2, "retrieval-augmented": 2, "langchain": 2, "langchain4j": 2,
+    "multi-agent": 2, "llm": 2,
 }
 
 COMPILED_PATTERNS = {
@@ -307,7 +280,112 @@ MIN_EXP_RE = re.compile(
     re.IGNORECASE,
 )
 
+# ==============================================================================
+# 2. VERIFIED SKILL & SYNONYM INVENTORY (Zero-Hallucination Guardrails)
+# ==============================================================================
+CORE_VERIFIED_SKILLS = {
+    "Java (Java 11, 17, 21)": ("Languages", [r"\bjava\b", r"\bjvm\b", r"\bjdk\b", r"\bcore java\b"]),
+    "SQL": ("Languages", [r"\bsql\b", r"\brdbms\b", r"\brelational database(?:s)?\b", r"\bquery optimization\b"]),
+    "MySQL (InnoDB)": ("Databases & Caching", [r"\bmysql\b", r"\binnodb\b", r"\bacid\b", r"\btransactions?\b"]),
+    "Redis": ("Databases & Caching", [r"\bredis\b", r"\bcach(?:e|ing)\b", r"\bin-memory\b", r"\bdistributed cache\b"]),
+    "Distributed Systems": ("Data & Distributed Systems", [r"\bdistributed systems?\b", r"\bscalab(?:le|ility)\b", r"\bfault[- ]toleran(?:t|ce)\b", r"\bhigh availability\b"]),
+    "Apache Spark": ("Data & Distributed Systems", [r"\b(?:apache\s+)?spark\b"]),
+    "HDFS (ORC and MapFile)": ("Data & Distributed Systems", [r"\bhdfs\b", r"\bhadoop\b", r"\borc\b", r"\bcolumnar\b"]),
+    "High-Throughput Batch Processing": ("Data & Distributed Systems", [r"\bhigh[- ]throughput\b", r"\blow[- ]latency\b", r"\bbatch processing\b", r"\bdata ingestion\b", r"\bdata pipeline(?:s)?\b"]),
+    "RESTful APIs": ("Architecture & Security", [r"\brest(?:ful)?\s*apis?\b", r"\bweb\s*apis?\b", r"\bapi\s*design\b", r"\bidempoten(?:t|cy)\b"]),
+    "Microservices": ("Architecture & Security", [r"\bmicroservices?\b", r"\bdistributed services?\b"]),
+    "Concurrency": ("Architecture & Security", [r"\bconcurren(?:t|cy)\b", r"\bmultithread(?:ed|ing)\b", r"\bmulti-thread(?:ed|ing)\b", r"\bthread[- ]safe(?:ty)?\b", r"\brace condition(?:s)?\b"]),
+    "RBAC / IAM": ("Architecture & Security", [r"\brbac\b", r"\biam\b", r"\bauthorization\b", r"\baccess control\b", r"\bidentity\b", r"\bmulti-tenant\b"]),
+    "Zero-Downtime Migrations": ("Architecture & Security", [r"\bzero[- ]downtime\b", r"\bschema migration(?:s)?\b", r"\bdata migration(?:s)?\b", r"\bbackward[- ]compatib(?:le|ility)\b"]),
+    "Apache Tomcat": ("Frameworks, Build & Tools", [r"\btomcat\b", r"\bservlet(?:s)?\b"]),
+    "Protocol Buffers": ("Frameworks, Build & Tools", [r"\bprotocol buffers?\b", r"\bprotobuf\b"]),
+    "JEXL": ("Frameworks, Build & Tools", [r"\bjexl\b", r"\bdsl\b", r"\bpolicy engine\b"]),
+    "Maven": ("Frameworks, Build & Tools", [r"\bmaven\b"]),
+    "Ant": ("Frameworks, Build & Tools", [r"\bant\b"]),
+    "Git": ("Frameworks, Build & Tools", [r"\bgit\b", r"\bgithub\b", r"\bcode review(?:s)?\b"]),
+    "TestNG": ("Frameworks, Build & Tools", [r"\btestng\b", r"\bunit test(?:ing|s)?\b", r"\bintegration test(?:ing|s)?\b"]),
+}
 
+EXPOSURE_VERIFIED_SKILLS = {
+    "Spring Boot": [r"\bspring\s*boot\b", r"\bspring\b"],
+    "PostgreSQL (pgvector)": [r"\bpostgres(?:ql)?\b", r"\bpgvector\b", r"\bvector\s*(?:db|database|search)\b"],
+    "Kafka": [r"\bkafka\b", r"\bmessage broker(?:s)?\b", r"\bevent[- ]driven\b", r"\bstreaming\b", r"\bpub/?sub\b"],
+    "Docker": [r"\bdocker\b", r"\bcontainer(?:s|ization|ized)?\b"],
+    "Retrieval-Augmented Generation (RAG)": [r"\brag\b", r"\bretrieval[- ]augmented\b", r"\bsemantic search\b", r"\bllm(?:s)?\b", r"\bgenerative ai\b", r"\bgenai\b"],
+    "LangChain4j": [r"\blangchain(?:4j)?\b", r"\bagentic\b", r"\bai agent(?:s)?\b", r"\bmulti-agent\b"],
+}
+
+COMMON_UNVERIFIED_TERMS = {
+    "AWS": r"\baws\b|\bamazon web services\b",
+    "GCP": r"\bgcp\b|\bgoogle cloud\b",
+    "Azure": r"\bazure\b",
+    "Kubernetes": r"\bkubernetes\b|\bk8s\b",
+    "Golang": r"\bgolang\b|\bgo\b",
+    "Python": r"\bpython\b",
+    "Scala": r"\bscala\b",
+    "gRPC": r"\bgrpc\b",
+    "GraphQL": r"\bgraphql\b",
+    "MongoDB": r"\bmongodb\b",
+    "Cassandra": r"\bcassandra\b",
+    "DynamoDB": r"\bdynamodb\b",
+    "Elasticsearch": r"\belasticsearch\b|\bopensearch\b",
+    "RabbitMQ": r"\brabbitmq\b",
+    "Flink": r"\bflink\b",
+    "Terraform": r"\bterraform\b",
+}
+
+DEFAULT_HEADLINE = "Lead Backend & Distributed Systems Engineer"
+DEFAULT_SUMMARY = (
+    "Lead Backend Engineer with 5+ years of experience architecting high-concurrency Java systems, "
+    "centralized RBAC/IAM authorization infrastructure, and distributed batch pipelines processing "
+    "100M+ daily events. Proven track record leading zero-downtime migrations across 100+ REST "
+    "endpoints serving 15M daily requests and prototyping RAG/agentic backend workflows."
+)
+DEFAULT_SKILL_LINES = [
+    "Languages: Java (Java 11, 17, 21), SQL",
+    "Data & Distributed Systems: Apache Spark, HDFS (ORC and MapFile), Distributed Systems, High-Throughput Batch Processing",
+    "Databases & Caching: MySQL (InnoDB), Redis",
+    "Architecture & Security: RESTful APIs, Microservices, RBAC / IAM, Concurrency, Zero-Downtime Migrations",
+    "Frameworks, Build & Tools: Apache Tomcat, Protocol Buffers, Git, Maven, Ant, TestNG, JEXL",
+]
+DEFAULT_EXPOSURE = [
+    "Kafka", "PostgreSQL (pgvector)", "Spring Boot",
+    "Retrieval-Augmented Generation (RAG)", "LangChain4j", "Docker"
+]
+DEFAULT_BULLETS = [
+    "Large-Scale Distributed Audit Pipeline: Architected an HDFS-based distributed audit storage and query platform processing 100M+ daily events via hourly Apache Spark ingestion pipelines; migrated storage from MapFile to ORC columnar format to accelerate write throughput and built a custom class-loaded distributed query engine for low-latency operational investigations.",
+    "Zero-Downtime API & Data Migrations: Spearheaded zero-downtime data model and API migrations for the UnifiedGroups schema across 100+ legacy REST endpoints serving 15M daily calls, enforcing idempotent API contracts and backward-compatible rollouts to maintain uninterrupted availability.",
+    "Centralized RBAC & Policy Engine: Architected a centralized Zanzibar-inspired RBAC authorization gateway and custom YAML-based IAM Policy Language (IPL) DSL with JEXL validation serving 10M+ users, isolating domain authorization logic and enforcing strict production SLAs.",
+    "Core Concurrency & Engine Optimization: Stabilized and re-engineered Zoho's core Groups engine by resolving 100+ production defects and designing a thread-safe dynamic membership framework capable of handling concurrent mid-population joins and bulk mutations without race conditions.",
+    "Transactional Consistency & Reliability: Built a non-invasive framework-level transactional wrapper over MySQL native transactions that guarantees cross-system consistency by automatically rolling back paired Redis cache mutations and audit log writes on transaction failure without altering existing API contracts.",
+]
+
+
+class TailoredContent(BaseModel):
+    headline: str
+    summary: str
+    skill_lines: list[str]
+    exposure_items: list[str]
+    experience_bullets: list[str]
+
+
+TAILOR_SYSTEM_PROMPT = """
+You are a strict, zero-hallucination ATS resume tailoring engine for Arvind B S (Lead - Engineering at Zoho).
+Given a Job Description (JD), verified scratchpad (`master_bullets.md`), `MUST_INCLUDE_CORE` keywords, `MUST_INCLUDE_EXPOSURE` keywords, and `FORBIDDEN_TERMS`, tailor the resume fields.
+
+NON-NEGOTIABLE RULES:
+1. NEVER use any term in `FORBIDDEN_TERMS` anywhere in your output.
+2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or inflate metrics beyond `master_bullets.md`.
+3. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills: Java (Java 11, 17, 21), SQL, MySQL (InnoDB), Redis, Distributed Systems, Apache Spark, HDFS (ORC and MapFile), High-Throughput Batch Processing, RESTful APIs, Microservices, Concurrency, RBAC / IAM, Zero-Downtime Migrations, Apache Tomcat, Protocol Buffers, JEXL, Maven, Ant, Git, TestNG.
+4. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Retrieval-Augmented Generation (RAG), LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first. NEVER put `exposure_items` inside `skill_lines` or Zoho experience bullets.
+5. Include every `MUST_INCLUDE_CORE` keyword in `skill_lines` and weave relevant matched JD terminology naturally into `summary` and `experience_bullets` strictly grounded in Arvind's verified Zoho achievements.
+6. Return 5 categorized `skill_lines` (`Category: item1, item2`), 6 `exposure_items`, and 5 concise `experience_bullets` (`Bold Lead-In: impact statement`) that fit cleanly on 1 single A4 page.
+"""
+
+
+# ==============================================================================
+# 3. HELPER FUNCTIONS
+# ==============================================================================
 def normalize_url(url: str) -> str:
     return (url or "").split("?")[0].rstrip("/").strip()
 
@@ -319,8 +397,31 @@ def strip_html(raw: str) -> str:
     return re.sub(r"<[^>]+>", " ", text)
 
 
+def escape_typst(text: str) -> str:
+    text = text.replace("\\", "\\\\")
+    text = text.replace("@", "\\@")
+    text = text.replace("$", "\\$")
+    text = text.replace("#", "\\#")
+    return text.strip()
+
+
+def format_skill_line(raw_line: str) -> str:
+    clean = escape_typst(raw_line)
+    if ":" in clean:
+        cat, rest = clean.split(":", 1)
+        return f"*{cat.strip()}:* {rest.strip()}"
+    return clean
+
+
+def format_bullet(raw_bullet: str) -> str:
+    clean = escape_typst(raw_bullet).lstrip("-•* ")
+    if ":" in clean:
+        lead, rest = clean.split(":", 1)
+        return f"- *{lead.strip()}:* {rest.strip()}"
+    return f"- {clean}"
+
+
 def build_linkedin_search_links(company: str) -> tuple[str, str, str]:
-    """Builds 1-click LinkedIn People search URLs prioritizing Alumni -> Recruiters -> Backend Peers."""
     base = "https://www.linkedin.com/search/results/people/?keywords="
     c = company.strip()
     alum_q = quote(f'"{c}" ("Zoho" OR "Kumaraguru")')
@@ -388,7 +489,6 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
     if any(skip in title_lower for skip in SKIP_TITLE_TERMS):
         return None
 
-    # Block standalone "Data Engineer" roles unless explicitly Backend-focused
     if "data engineer" in title_lower and "backend" not in title_lower:
         return None
 
@@ -396,7 +496,6 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
     if not exp_ok:
         return None
 
-    # Require at least one core backend development keyword when full JD text is present
     if desc.strip() and not CORE_BACKEND_RE.search(f"{title}\n{desc}"):
         return None
 
@@ -409,7 +508,6 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
             score += weight + (2 if in_title else 0)
             matched.append(kw.upper() if len(kw) <= 4 else kw.title())
 
-    # Title-only LinkedIn rows lack full JD text, so require >= 4 pts there vs >= 6 pts with full JD
     min_score = 4 if not desc.strip() else 6
     if score < min_score:
         return None
@@ -425,11 +523,13 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
         "tags": unique_matched[:6],
         "url": normalize_url(url),
         "source": source,
+        "desc": desc.strip(),
+        "exp_field": exp_field,
     }
 
 
 # ==============================================================================
-# DIRECT ATS FETCHERS
+# 4. DIRECT ATS & JOB BOARD FETCHERS + TARGETED LINKEDIN GUEST JD FETCHER
 # ==============================================================================
 def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
     hits = []
@@ -447,10 +547,14 @@ def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 dt = datetime.fromisoformat(updated.replace("Z", "+00:00"))
                 if dt < cutoff:
                     continue
-            title = job.get("title", "")
-            desc = strip_html(job.get("content", ""))
-            job_url = job.get("absolute_url", "")
-            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            scored = score_role(
+                company,
+                job.get("title", ""),
+                loc,
+                strip_html(job.get("content", "")),
+                job.get("absolute_url", ""),
+                "Direct Career",
+            )
             if scored:
                 hits.append(scored)
     except Exception:
@@ -474,10 +578,14 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 dt = datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc)
                 if dt < cutoff:
                     continue
-            title = job.get("text", "")
-            desc = strip_html(job.get("descriptionPlain") or job.get("description", ""))
-            job_url = job.get("hostedUrl", "")
-            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            scored = score_role(
+                company,
+                job.get("text", ""),
+                loc,
+                strip_html(job.get("descriptionPlain") or job.get("description", "")),
+                job.get("hostedUrl", ""),
+                "Direct Career",
+            )
             if scored:
                 hits.append(scored)
     except Exception:
@@ -501,10 +609,14 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
                 if dt < cutoff:
                     continue
-            title = job.get("title", "")
-            desc = strip_html(job.get("descriptionPlain") or job.get("descriptionHtml", ""))
-            job_url = job.get("jobUrl", "")
-            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            scored = score_role(
+                company,
+                job.get("title", ""),
+                loc,
+                strip_html(job.get("descriptionPlain") or job.get("descriptionHtml", "")),
+                job.get("jobUrl", ""),
+                "Direct Career",
+            )
             if scored:
                 hits.append(scored)
     except Exception:
@@ -530,9 +642,6 @@ def fetch_all_direct_careers() -> list[dict]:
     return results
 
 
-# ==============================================================================
-# ALLOWLISTED JOBSPY FETCHER (Naukri w/ descriptions + LinkedIn title-only)
-# ==============================================================================
 def fetch_allowlisted_boards() -> list[dict]:
     frames = []
     board_configs = [
@@ -560,9 +669,7 @@ def fetch_allowlisted_boards() -> list[dict]:
         print("Job boards matched: 0")
         return []
 
-    jobs = pd.concat(frames, ignore_index=True)
-    jobs = jobs.drop_duplicates(subset=["job_url"])
-
+    jobs = pd.concat(frames, ignore_index=True).drop_duplicates(subset=["job_url"])
     hits = []
     for _, row in jobs.iterrows():
         company = "" if pd.isna(row.get("company")) else str(row.get("company")).strip()
@@ -583,8 +690,334 @@ def fetch_allowlisted_boards() -> list[dict]:
     return hits
 
 
+def fetch_linkedin_guest_jd(job_url: str) -> str:
+    """Fetches full JD for an individual surviving LinkedIn posting without triggering search rate limits."""
+    match = re.search(r"(\d{8,12})", job_url)
+    if not match:
+        return ""
+    job_id = match.group(1)
+    guest_url = f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        ),
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    try:
+        resp = requests.get(guest_url, headers=headers, timeout=12)
+        if resp.status_code != 200:
+            print(f"LinkedIn guest JD HTTP {resp.status_code} for job {job_id}")
+            return ""
+        soup = BeautifulSoup(resp.text, "html.parser")
+        markup = (
+            soup.select_one(".show-more-less-html__markup")
+            or soup.select_one(".description__text")
+        )
+        if markup:
+            return re.sub(r"\s+", " ", markup.get_text(" ", strip=True)).strip()
+    except Exception as e:
+        print(f"LinkedIn guest JD fetch error for {job_id}: {e}")
+    return ""
+
+
+def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
+    """Fetches full JDs only for unseen LinkedIn hits and re-validates against core backend & YoE gates."""
+    enriched = []
+    for item in jobs:
+        if item["source"].lower() == "linkedin" and not item["desc"]:
+            print(f"Fetching LinkedIn JD for {item['company']} — {item['title']}...")
+            full_desc = fetch_linkedin_guest_jd(item["url"])
+            time.sleep(2.5)
+            if full_desc:
+                re_scored = score_role(
+                    item["company"],
+                    item["title"],
+                    item["location"],
+                    full_desc,
+                    item["url"],
+                    item["source"],
+                    item.get("exp_field", ""),
+                )
+                if not re_scored:
+                    print(f"Dropped after full LinkedIn JD check: {item['company']} — {item['title']}")
+                    continue
+                enriched.append(re_scored)
+            else:
+                enriched.append(item)
+        else:
+            enriched.append(item)
+    return enriched
+
+
 # ==============================================================================
-# GOOGLE SHEETS SYNC (Deduplicates & Appends to `Applications` Tab)
+# 5. DETERMINISTIC KEYWORD AUDIT + GEMINI RESUME COMPILER
+# ==============================================================================
+def analyze_jd_keywords(jd_text: str) -> tuple[list[str], list[str], list[str]]:
+    """Maps JD terms strictly to Arvind's verified core skills, exposure-only skills, and forbidden gaps."""
+    matched_core = []
+    for canonical, (_, patterns) in CORE_VERIFIED_SKILLS.items():
+        if any(re.search(pat, jd_text, re.IGNORECASE) for pat in patterns):
+            matched_core.append(canonical)
+
+    matched_exposure = []
+    for canonical, patterns in EXPOSURE_VERIFIED_SKILLS.items():
+        if any(re.search(pat, jd_text, re.IGNORECASE) for pat in patterns):
+            matched_exposure.append(canonical)
+
+    forbidden_found = []
+    for term, pat in COMMON_UNVERIFIED_TERMS.items():
+        if re.search(pat, jd_text, re.IGNORECASE):
+            forbidden_found.append(term)
+
+    return matched_core, matched_exposure, forbidden_found
+
+
+def get_gemini_models(client: genai.Client) -> list[str]:
+    excluded = (
+        "embedding", "imagen", "veo", "tts", "audio",
+        "aqa", "robotics", "computer-use", "deep-research", "thinking"
+    )
+    candidates = []
+    try:
+        for m in client.models.list():
+            name = m.name or ""
+            low = name.lower()
+            actions = getattr(m, "supported_actions", None) or []
+            if "gemini" not in low or any(x in low for x in excluded):
+                continue
+            if actions and "generateContent" not in actions:
+                continue
+            candidates.append(name)
+    except Exception:
+        return ["models/gemini-3.5-flash-lite", "models/gemini-2.5-flash"]
+
+    def rank(model_name: str):
+        low = model_name.lower()
+        tier = 0 if "flash-lite" in low else (1 if "flash" in low else (2 if "pro" in low else 3))
+        ver_match = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
+        version = float(ver_match.group(1)) if ver_match else 0.0
+        is_preview = 1 if ("preview" in low or "exp" in low) else 0
+        return (tier, -version, is_preview)
+
+    candidates.sort(key=rank)
+    return candidates or ["models/gemini-3.5-flash-lite", "models/gemini-2.5-flash"]
+
+
+def enforce_verified_content(
+    tailored: TailoredContent | None,
+    matched_core: list[str],
+    matched_exposure: list[str],
+    forbidden_terms: list[str],
+) -> tuple[str, str, list[str], list[str], list[str]]:
+    """Audits LLM output against verified skills, ensures matched JD keywords are present, and strips hallucinations."""
+    if tailored is None:
+        headline = DEFAULT_HEADLINE
+        summary = DEFAULT_SUMMARY
+        raw_skill_lines = list(DEFAULT_SKILL_LINES)
+        raw_exposure = list(tailored.exposure_items) if tailored else list(DEFAULT_EXPOSURE)
+        bullets = list(DEFAULT_BULLETS)
+    else:
+        headline = tailored.headline or DEFAULT_HEADLINE
+        summary = tailored.summary or DEFAULT_SUMMARY
+        raw_skill_lines = tailored.skill_lines or list(DEFAULT_SKILL_LINES)
+        raw_exposure = tailored.exposure_items or list(DEFAULT_EXPOSURE)
+        bullets = tailored.experience_bullets or list(DEFAULT_BULLETS)
+
+    # Strip any forbidden unverified JD terms from headline/summary/bullets if they leaked
+    for bad in forbidden_terms:
+        pat = COMMON_UNVERIFIED_TERMS.get(bad)
+        if pat:
+            headline = re.sub(pat, "", headline, flags=re.IGNORECASE)
+            summary = re.sub(pat, "", summary, flags=re.IGNORECASE)
+            bullets = [re.sub(pat, "", b, flags=re.IGNORECASE) for b in bullets]
+
+    # Build lookup of verified core skills (case-insensitive) -> canonical display name
+    core_lookup = {k.lower(): k for k in CORE_VERIFIED_SKILLS}
+    # Also map base names without parentheticals (e.g. "java" -> "Java (Java 11, 17, 21)")
+    base_core_lookup = {k.split("(")[0].strip().lower(): k for k in CORE_VERIFIED_SKILLS}
+    exposure_lookup = {k.lower(): k for k in EXPOSURE_VERIFIED_SKILLS}
+    base_exposure_lookup = {k.split("(")[0].strip().lower(): k for k in EXPOSURE_VERIFIED_SKILLS}
+
+    # Reconstruct verified skill categories and guarantee every matched_core keyword is included
+    categorized: dict[str, list[str]] = {
+        "Languages": [],
+        "Data & Distributed Systems": [],
+        "Databases & Caching": [],
+        "Architecture & Security": [],
+        "Frameworks, Build & Tools": [],
+    }
+
+    for line in raw_skill_lines:
+        if ":" not in line:
+            continue
+        _, items_str = line.split(":", 1)
+        for token in items_str.split(","):
+            t_low = token.strip().lower()
+            t_base = t_low.split("(")[0].strip()
+            canonical = core_lookup.get(t_low) or base_core_lookup.get(t_base)
+            if canonical:
+                cat = CORE_VERIFIED_SKILLS[canonical][0]
+                if canonical not in categorized[cat]:
+                    categorized[cat].append(canonical)
+
+    # Deterministically inject every matched JD core keyword into its verified category
+    for canonical in matched_core:
+        cat = CORE_VERIFIED_SKILLS[canonical][0]
+        if canonical not in categorized[cat]:
+            categorized[cat].insert(0, canonical)
+
+    # Fill any empty category from defaults so the resume stays balanced
+    for def_line in DEFAULT_SKILL_LINES:
+        cat, items_str = def_line.split(":", 1)
+        if not categorized[cat]:
+            categorized[cat] = [x.strip() for x in items_str.split(",")]
+
+    clean_skill_lines = [
+        f"{cat}: {', '.join(items)}"
+        for cat, items in categorized.items()
+        if items
+    ]
+
+    # Build strictly verified Exposure to: list with matched_exposure prioritized first
+    clean_exposure: list[str] = []
+    for item in matched_exposure + raw_exposure + DEFAULT_EXPOSURE:
+        low = item.strip().lower()
+        base = low.split("(")[0].strip()
+        canonical = exposure_lookup.get(low) or base_exposure_lookup.get(base)
+        if canonical and canonical not in clean_exposure:
+            clean_exposure.append(canonical)
+
+    return headline, summary, clean_skill_lines, clean_exposure, bullets[:5]
+
+
+def compile_resume_pdf(
+    out_pdf: Path,
+    template_text: str,
+    headline: str,
+    summary: str,
+    skill_lines: list[str],
+    exposure_items: list[str],
+    bullets: list[str],
+) -> bool:
+    skills_rendered = " \\\n  ".join(
+        [format_skill_line(line) for line in skill_lines]
+        + [f"*Exposure to:* {escape_typst(', '.join(exposure_items))}"]
+    )
+    bullets_rendered = "\n".join(format_bullet(b) for b in bullets)
+
+    final_typ = (
+        template_text
+        .replace("{{HEADLINE}}", escape_typst(headline))
+        .replace("{{SUMMARY}}", escape_typst(summary))
+        .replace("{{SKILLS_BLOCK}}", skills_rendered)
+        .replace("{{EXPERIENCE_BULLETS}}", bullets_rendered)
+    )
+
+    BUILD_DIR.mkdir(exist_ok=True)
+    out_typ = BUILD_DIR / f"{out_pdf.stem}.typ"
+    out_typ.write_text(final_typ, encoding="utf-8")
+
+    try:
+        subprocess.run(
+            ["typst", "compile", str(out_typ), str(out_pdf)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        page_count = len(PdfReader(str(out_pdf)).pages)
+        if page_count != 1:
+            print(f"Warning: {out_pdf.name} compiled to {page_count} pages; reverting to 1-page master layout.")
+            return False
+        return True
+    except Exception as e:
+        print(f"Typst compile failed for {out_pdf.name}: {e}")
+        return False
+
+
+def generate_tailored_pdf_for_job(
+    job: dict,
+    client: genai.Client | None,
+    models: list[str],
+    template_text: str,
+    scratchpad_text: str,
+    used_filenames: set[str],
+) -> dict | None:
+    if not TEMPLATE_FILE.exists():
+        print("resume.typ missing; skipping PDF generation.")
+        return None
+
+    jd_text = f"{job['title']}\n{job['desc']}"
+    matched_core, matched_exposure, forbidden_terms = analyze_jd_keywords(jd_text)
+
+    tailored_obj: TailoredContent | None = None
+    if client and models and len(job["desc"]) >= 120:
+        prompt = (
+            f"### TARGET COMPANY & ROLE ###\n{job['company']} — {job['title']}\n\n"
+            f"### MUST_INCLUDE_CORE (Verified) ###\n{', '.join(matched_core) or 'None'}\n\n"
+            f"### MUST_INCLUDE_EXPOSURE (Verified Exposure-Only) ###\n{', '.join(matched_exposure) or 'None'}\n\n"
+            f"### FORBIDDEN_TERMS (Never Mention) ###\n{', '.join(forbidden_terms) or 'None'}\n\n"
+            f"### TARGET JOB DESCRIPTION ###\n{job['desc'][:8000]}\n\n"
+            f"### VERIFIED SCRATCHPAD (master_bullets.md) ###\n{scratchpad_text}"
+        )
+        for model_name in models[:3]:
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=TAILOR_SYSTEM_PROMPT,
+                        response_mime_type="application/json",
+                        response_schema=TailoredContent,
+                        temperature=0.15,
+                    ),
+                )
+                tailored_obj = TailoredContent.model_validate_json(resp.text)
+                break
+            except APIError as e:
+                if e.code in (429, 500, 502, 503, 504):
+                    time.sleep(2)
+                    continue
+                break
+            except Exception as e:
+                print(f"Gemini tailoring error for {job['company']}: {e}")
+                break
+
+    headline, summary, skill_lines, exposure_items, bullets = enforce_verified_content(
+        tailored_obj, matched_core, matched_exposure, forbidden_terms
+    )
+
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", job["company"]).strip("_") or "Company"
+    filename = f"Arvind_{slug}.pdf"
+    counter = 2
+    while filename in used_filenames:
+        filename = f"Arvind_{slug}_{counter}.pdf"
+        counter += 1
+    used_filenames.add(filename)
+
+    out_pdf = BUILD_DIR / filename
+    ok = compile_resume_pdf(out_pdf, template_text, headline, summary, skill_lines, exposure_items, bullets)
+    if not ok:
+        # Strict 1-page fallback using verified defaults
+        ok = compile_resume_pdf(
+            out_pdf, template_text, DEFAULT_HEADLINE, DEFAULT_SUMMARY,
+            DEFAULT_SKILL_LINES, DEFAULT_EXPOSURE, DEFAULT_BULLETS
+        )
+        if not ok:
+            return None
+
+    return {
+        "pdf_path": out_pdf,
+        "filename": filename,
+        "matched_core": matched_core,
+        "matched_exposure": matched_exposure,
+        "forbidden_terms": forbidden_terms,
+        "has_full_jd": len(job["desc"]) >= 120,
+    }
+
+
+# ==============================================================================
+# 6. GOOGLE SHEETS SYNC & TELEGRAM DELIVERY
 # ==============================================================================
 def get_sheets_worksheet():
     sa_json = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
@@ -596,58 +1029,59 @@ def get_sheets_worksheet():
     return gc.open_by_key(sheet_id).worksheet("Applications")
 
 
-def sync_with_google_sheet(ranked_jobs: list[dict]) -> tuple[list[dict], str]:
+def filter_unseen_jobs(ranked_jobs: list[dict]):
     try:
         worksheet = get_sheets_worksheet()
         if worksheet is None:
             print("Google Sheets secrets missing.")
-            return ranked_jobs, " • Sheet skipped (missing secrets)"
+            return None, ranked_jobs
 
-        # Column E (index 5) is `Job Link`
         existing_links = {
             normalize_url(u)
             for u in worksheet.col_values(5)[1:]
             if u and u.strip()
         }
         print(f"Google Sheets connected ({len(existing_links)} existing rows in Applications).")
-
-        new_jobs = [
+        unseen = [
             item for item in ranked_jobs
             if item["url"] and item["url"] not in existing_links
         ]
+        return worksheet, unseen
+    except Exception as e:
+        print(f"Google Sheets read failed: {e}")
+        return None, ranked_jobs
 
-        if not new_jobs:
-            print("No unseen links to append to Google Sheet.")
-            return [], ""
 
+def append_jobs_to_sheet(worksheet, jobs: list[dict]) -> str:
+    if worksheet is None:
+        return " • Sheet skipped"
+    try:
         today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
         rows_to_append = []
-        for item in new_jobs:
+        for item in jobs:
             notes = f"[{item['source']}] Exp: {item['exp']} | Score: {item['score']} pts ({', '.join(item['tags'])})"
             rows_to_append.append([
-                today_ist,          # Date Added
-                item["company"],    # Company
-                item["title"],      # Role Title
-                item["location"],   # Location
-                item["url"],        # Job Link
-                "",                 # Resume PDF
-                "",                 # Referrers Pinged
-                "Shortlisted",      # Status
-                today_ist,          # Last Updated
-                notes,              # Notes / Next Action
+                today_ist,                    # Date Added
+                item["company"],              # Company
+                item["title"],                # Role Title
+                item["location"],             # Location
+                item["url"],                  # Job Link
+                item.get("pdf_filename", ""), # Resume PDF
+                "",                           # Referrers Pinged
+                "Shortlisted",                # Status
+                today_ist,                    # Last Updated
+                notes,                        # Notes / Next Action
             ])
-
         worksheet.append_rows(rows_to_append, value_input_option="USER_ENTERED")
         print(f"Appended {len(rows_to_append)} new rows to Google Sheet.")
-        return new_jobs, f" • Logged {len(rows_to_append)} to Sheet"
-
+        return f" • Logged {len(rows_to_append)} to Sheet"
     except Exception as e:
-        err = f"{type(e).__name__}: {str(e)[:120]}"
-        print(f"Google Sheets sync failed: {err}")
-        return ranked_jobs, f" • Sheet err ({html.escape(err)})"
+        err = f"{type(e).__name__}: {str(e)[:100]}"
+        print(f"Google Sheets append failed: {err}")
+        return f" • Sheet err ({html.escape(err)})"
 
 
-def send_telegram(text: str):
+def send_telegram_message(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     requests.post(
         url,
@@ -661,11 +1095,30 @@ def send_telegram(text: str):
     )
 
 
+def send_telegram_pdf(pdf_path: Path, caption: str):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendDocument"
+    try:
+        with pdf_path.open("rb") as f:
+            resp = requests.post(
+                url,
+                data={
+                    "chat_id": CHAT_ID,
+                    "caption": caption[:1020],
+                    "parse_mode": "HTML",
+                },
+                files={"document": (pdf_path.name, f, "application/pdf")},
+                timeout=30,
+            )
+        if resp.status_code != 200:
+            print(f"Telegram sendDocument failed ({resp.status_code}): {resp.text[:200]}")
+    except Exception as e:
+        print(f"Telegram sendDocument error for {pdf_path.name}: {e}")
+
+
 def main():
     direct_hits = fetch_all_direct_careers()
     board_hits = fetch_allowlisted_boards()
 
-    # Deduplicate across sources, prioritizing Direct Career URLs
     combined = {}
     for item in direct_hits + board_hits:
         key = (item["company"].lower(), item["title"].lower())
@@ -673,14 +1126,46 @@ def main():
             combined[key] = item
 
     ranked = sorted(combined.values(), key=lambda x: x["score"], reverse=True)[:30]
-    new_jobs, sheet_badge = sync_with_google_sheet(ranked)
+    worksheet, unseen_jobs = filter_unseen_jobs(ranked)
+
+    # Enrich unseen LinkedIn jobs with full JDs before final scoring & PDF generation
+    new_jobs = enrich_linkedin_jobs(unseen_jobs)
 
     if not new_jobs:
-        send_telegram("No new unseen product backend roles (₹25L+ tier, 4–6 yrs) today.")
+        send_telegram_message("No new unseen product backend roles (₹25L+ tier, 4–6 yrs) today.")
         return
 
-    lines = [f"<b>Daily Product Backend Roles ({len(new_jobs)} new{sheet_badge})</b>\n"]
+    # Initialize Gemini client for resume tailoring
+    gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    gemini_client = None
+    gemini_models = []
+    if gemini_api_key:
+        gemini_client = genai.Client(
+            api_key=gemini_api_key,
+            http_options=types.HttpOptions(client_args={"trust_env": False}),
+        )
+        gemini_models = get_gemini_models(gemini_client)
+    else:
+        print("GEMINI_API_KEY missing; will compile verified master resume PDFs.")
 
+    template_text = TEMPLATE_FILE.read_text(encoding="utf-8") if TEMPLATE_FILE.exists() else ""
+    scratchpad_text = SCRATCHPAD_FILE.read_text(encoding="utf-8") if SCRATCHPAD_FILE.exists() else ""
+
+    used_filenames: set[str] = set()
+    generated_pdfs: list[tuple[dict, dict]] = []
+
+    for item in new_jobs:
+        pdf_info = generate_tailored_pdf_for_job(
+            item, gemini_client, gemini_models, template_text, scratchpad_text, used_filenames
+        )
+        if pdf_info:
+            item["pdf_filename"] = pdf_info["filename"]
+            generated_pdfs.append((item, pdf_info))
+
+    sheet_badge = append_jobs_to_sheet(worksheet, new_jobs)
+
+    # 1. Send the summary digest with 1-click Apply + Alumni/Recruiter/Peer links
+    lines = [f"<b>Daily Product Backend Roles ({len(new_jobs)} new{sheet_badge})</b>\n"]
     for item in new_jobs:
         company = html.escape(item["company"])
         title = html.escape(item["title"])
@@ -701,12 +1186,28 @@ def main():
     msg = ""
     for line in lines:
         if len(msg) + len(line) > 3500:
-            send_telegram(msg)
+            send_telegram_message(msg)
             msg = line + "\n\n"
         else:
             msg += line + "\n\n"
     if msg:
-        send_telegram(msg)
+        send_telegram_message(msg)
+
+    # 2. Send each tailored 1-page PDF attachment right beneath the digest
+    for item, pdf_info in generated_pdfs:
+        comp = html.escape(item["company"])
+        role = html.escape(item["title"])
+        matched_str = html.escape(", ".join(pdf_info["matched_core"] + pdf_info["matched_exposure"]) or "Core Java Backend")
+        omitted_str = html.escape(", ".join(pdf_info["forbidden_terms"]) or "None")
+        mode_tag = "JD-Tailored" if pdf_info["has_full_jd"] else "Title-Matched Master"
+
+        caption = (
+            f"📄 <b>{comp}</b> — {role} <i>[{mode_tag}]</i>\n"
+            f"✅ <b>Matched JD Terms:</b> {matched_str}\n"
+            f"🚫 <b>Omitted (Unverified):</b> {omitted_str}"
+        )
+        send_telegram_pdf(pdf_info["pdf_path"], caption)
+        time.sleep(0.8)
 
 
 if __name__ == "__main__":
