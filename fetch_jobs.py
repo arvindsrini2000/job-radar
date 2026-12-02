@@ -6,6 +6,7 @@ import html
 import requests
 import pandas as pd
 import gspread
+from urllib.parse import quote
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -316,6 +317,16 @@ def strip_html(raw: str) -> str:
         return ""
     text = html.unescape(raw)
     return re.sub(r"<[^>]+>", " ", text)
+
+
+def build_linkedin_search_links(company: str) -> tuple[str, str, str]:
+    """Builds 1-click LinkedIn People search URLs prioritizing Alumni -> Recruiters -> Backend Peers."""
+    base = "https://www.linkedin.com/search/results/people/?keywords="
+    c = company.strip()
+    alum_q = quote(f'"{c}" ("Zoho" OR "Kumaraguru")')
+    recruiter_q = quote(f'"{c}" ("Recruiter" OR "Talent Acquisition") ("Bengaluru" OR "Bangalore" OR "Chennai")')
+    peer_q = quote(f'"{c}" ("Backend" OR "Software Engineer") ("Bengaluru" OR "Bangalore" OR "Chennai")')
+    return base + alum_q, base + recruiter_q, base + peer_q
 
 
 def is_target_location(loc: str) -> bool:
@@ -678,11 +689,13 @@ def main():
         source = html.escape(item["source"])
         tags = html.escape(", ".join(item["tags"]))
         link = item["url"]
+        alum_link, recruiter_link, peer_link = build_linkedin_search_links(item["company"])
 
         lines.append(
             f"• <b>{company}</b> — {title} ({loc})\n"
             f"  <i>[{source}] Exp: {exp} | Match ({item['score']} pts): {tags}</i>\n"
-            f"  <a href='{link}'>Apply / View JD</a>"
+            f"  <a href='{link}'>Apply / View JD</a>\n"
+            f"  Referrals: <a href='{alum_link}'>Alums</a> • <a href='{recruiter_link}'>Recruiters</a> • <a href='{peer_link}'>Peers</a>"
         )
 
     msg = ""
