@@ -284,7 +284,7 @@ MIN_EXP_RE = re.compile(
 # 2. VERIFIED SKILL & SYNONYM INVENTORY (Zero-Hallucination Guardrails)
 # ==============================================================================
 CORE_VERIFIED_SKILLS = {
-    "Java (Java 11, 17, 21)": ("Languages", [r"\bjava\b", r"\bjvm\b", r"\bjdk\b", r"\bcore java\b"]),
+    "Java": ("Languages", [r"\bjava\b", r"\bjvm\b", r"\bjdk\b", r"\bcore java\b"]),
     "SQL": ("Languages", [r"\bsql\b", r"\brdbms\b", r"\brelational database(?:s)?\b", r"\bquery optimization\b"]),
     "MySQL (InnoDB)": ("Databases & Caching", [r"\bmysql\b", r"\binnodb\b", r"\bacid\b", r"\btransactions?\b"]),
     "Redis": ("Databases & Caching", [r"\bredis\b", r"\bcach(?:e|ing)\b", r"\bin-memory\b", r"\bdistributed cache\b"]),
@@ -295,7 +295,7 @@ CORE_VERIFIED_SKILLS = {
     "RESTful APIs": ("Architecture & Security", [r"\brest(?:ful)?\s*apis?\b", r"\bweb\s*apis?\b", r"\bapi\s*design\b", r"\bidempoten(?:t|cy)\b"]),
     "Microservices": ("Architecture & Security", [r"\bmicroservices?\b", r"\bdistributed services?\b"]),
     "Concurrency": ("Architecture & Security", [r"\bconcurren(?:t|cy)\b", r"\bmultithread(?:ed|ing)\b", r"\bmulti-thread(?:ed|ing)\b", r"\bthread[- ]safe(?:ty)?\b", r"\brace condition(?:s)?\b"]),
-    "RBAC / IAM": ("Architecture & Security", [r"\brbac\b", r"\biam\b", r"\bauthorization\b", r"\baccess control\b", r"\bidentity\b", r"\bmulti-tenant\b"]),
+    "RBAC": ("Architecture & Security", [r"\brbac\b", r"\biam\b", r"\bauthorization\b", r"\baccess control\b", r"\bidentity\b", r"\bmulti-tenant\b"]),
     "Zero-Downtime Migrations": ("Architecture & Security", [r"\bzero[- ]downtime\b", r"\bschema migration(?:s)?\b", r"\bdata migration(?:s)?\b", r"\bbackward[- ]compatib(?:le|ility)\b"]),
     "Apache Tomcat": ("Frameworks, Build & Tools", [r"\btomcat\b", r"\bservlet(?:s)?\b"]),
     "Protocol Buffers": ("Frameworks, Build & Tools", [r"\bprotocol buffers?\b", r"\bprotobuf\b"]),
@@ -337,15 +337,15 @@ COMMON_UNVERIFIED_TERMS = {
 DEFAULT_HEADLINE = "Lead Backend & Distributed Systems Engineer"
 DEFAULT_SUMMARY = (
     "Lead Backend Engineer with 5+ years of experience architecting high-concurrency Java systems, "
-    "centralized RBAC/IAM authorization infrastructure, and distributed batch pipelines processing "
+    "centralized RBAC authorization infrastructure, and distributed batch pipelines processing "
     "100M+ daily events. Proven track record leading zero-downtime migrations across 100+ REST "
     "endpoints serving 15M daily requests and prototyping RAG/agentic backend workflows."
 )
 DEFAULT_SKILL_LINES = [
-    "Languages: Java (Java 11, 17, 21), SQL",
+    "Languages: Java, SQL",
     "Data & Distributed Systems: Apache Spark, HDFS (ORC and MapFile), Distributed Systems, High-Throughput Batch Processing",
     "Databases & Caching: MySQL (InnoDB), Redis",
-    "Architecture & Security: RESTful APIs, Microservices, RBAC / IAM, Concurrency, Zero-Downtime Migrations",
+    "Architecture & Security: RESTful APIs, Microservices, RBAC, Concurrency, Zero-Downtime Migrations",
     "Frameworks, Build & Tools: Apache Tomcat, Protocol Buffers, Git, Maven, Ant, TestNG, JEXL",
 ]
 DEFAULT_EXPOSURE = [
@@ -355,7 +355,7 @@ DEFAULT_EXPOSURE = [
 DEFAULT_BULLETS = [
     "Large-Scale Distributed Audit Pipeline: Architected an HDFS-based distributed audit storage and query platform processing 100M+ daily events via hourly Apache Spark ingestion pipelines; migrated storage from MapFile to ORC columnar format to accelerate write throughput and built a custom class-loaded distributed query engine for low-latency operational investigations.",
     "Zero-Downtime API & Data Migrations: Spearheaded zero-downtime data model and API migrations for the UnifiedGroups schema across 100+ legacy REST endpoints serving 15M daily calls, enforcing idempotent API contracts and backward-compatible rollouts to maintain uninterrupted availability.",
-    "Centralized RBAC & Policy Engine: Architected a centralized Zanzibar-inspired RBAC authorization gateway and custom YAML-based IAM Policy Language (IPL) DSL with JEXL validation serving 10M+ users, isolating domain authorization logic and enforcing strict production SLAs.",
+    "Centralized RBAC & Policy Engine: Architected a centralized Zanzibar-inspired RBAC authorization gateway and custom YAML-based IAM Policy Language DSL with JEXL validation serving 10M+ users, isolating domain authorization logic and enforcing strict production SLAs.",
     "Core Concurrency & Engine Optimization: Stabilized and re-engineered Zoho's core Groups engine by resolving 100+ production defects and designing a thread-safe dynamic membership framework capable of handling concurrent mid-population joins and bulk mutations without race conditions.",
     "Transactional Consistency & Reliability: Built a non-invasive framework-level transactional wrapper over MySQL native transactions that guarantees cross-system consistency by automatically rolling back paired Redis cache mutations and audit log writes on transaction failure without altering existing API contracts.",
 ]
@@ -376,7 +376,7 @@ Given a Job Description (JD), verified scratchpad (`master_bullets.md`), `MUST_I
 NON-NEGOTIABLE RULES:
 1. NEVER use any term in `FORBIDDEN_TERMS` anywhere in your output.
 2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or inflate metrics beyond `master_bullets.md`.
-3. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills: Java (Java 11, 17, 21), SQL, MySQL (InnoDB), Redis, Distributed Systems, Apache Spark, HDFS (ORC and MapFile), High-Throughput Batch Processing, RESTful APIs, Microservices, Concurrency, RBAC / IAM, Zero-Downtime Migrations, Apache Tomcat, Protocol Buffers, JEXL, Maven, Ant, Git, TestNG.
+3. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills: Java, SQL, MySQL, Redis, Distributed Systems, Apache Spark, HDFS (ORC and MapFile), High-Throughput Batch Processing, RESTful APIs, Microservices, Concurrency, RBAC, Zero-Downtime Migrations, Apache Tomcat, Protocol Buffers, JEXL, Maven, Ant, Git, TestNG.
 4. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Retrieval-Augmented Generation (RAG), LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first. NEVER put `exposure_items` inside `skill_lines` or Zoho experience bullets.
 5. Include every `MUST_INCLUDE_CORE` keyword in `skill_lines` and weave relevant matched JD terminology naturally into `summary` and `experience_bullets` strictly grounded in Arvind's verified Zoho achievements.
 6. Return 5 categorized `skill_lines` (`Category: item1, item2`), 6 `exposure_items`, and 5 concise `experience_bullets` (`Bold Lead-In: impact statement`) that fit cleanly on 1 single A4 page.
