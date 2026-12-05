@@ -1,24 +1,24 @@
 #set page(
   paper: "a4",
-  margin: (x: 1.25cm, y: 1.05cm),
+  margin: (x: 1.15cm, y: 0.85cm),
 )
 
 #set text(
   font: ("Helvetica Neue", "Inter", "Arial"),
-  size: 9.2pt,
+  size: 8.5pt,
   fill: rgb("#1F2937"),
 )
 
 #set par(
-  leading: 0.62em,
-  spacing: 0.72em,
+  leading: 0.54em,
+  spacing: 0.56em,
   justify: false,
 )
 
 #set list(
   indent: 4pt,
   body-indent: 5pt,
-  spacing: 0.52em,
+  spacing: 0.36em,
 )
 
 // Pure Typst Vector Icons
@@ -55,28 +55,28 @@
 })
 
 #let section-header(title) = {
-  v(7pt)
-  text(size: 9.6pt, weight: "bold", tracking: 0.4pt, fill: rgb("#111827"), upper(title))
-  v(-5pt)
+  v(4.5pt)
+  text(size: 9.1pt, weight: "bold", tracking: 0.4pt, fill: rgb("#111827"), upper(title))
+  v(-4.2pt)
   line(length: 100%, stroke: 0.65pt + rgb("#9CA3AF"))
-  v(2pt)
+  v(1.2pt)
 }
 
 // ==============================================================================
 // HEADER
 // ==============================================================================
 #align(center)[
-  #text(size: 16.5pt, weight: "bold", fill: rgb("#111827"))[Arvind B S] \
-  #v(2pt)
-  #text(size: 10pt, weight: "medium", fill: rgb("#374151"))[{{HEADLINE}}] \
-  #v(4pt)
-  #text(size: 8.8pt, fill: rgb("#374151"))[
+  #text(size: 15.5pt, weight: "bold", fill: rgb("#111827"))[Arvind B S] \
+  #v(1.2pt)
+  #text(size: 9.5pt, weight: "medium", fill: rgb("#374151"))[{{HEADLINE}}] \
+  #v(2.5pt)
+  #text(size: 8.4pt, fill: rgb("#374151"))[
     #icon-mail #h(2.5pt) #link("mailto:arvindsrini2000@gmail.com")[arvindsrini2000\@gmail.com]
-    #h(11pt)
+    #h(10pt)
     #icon-phone #h(2.5pt) (+91) 8825736539
-    #h(11pt)
+    #h(10pt)
     #icon-linkedin #h(2.5pt) #link("https://www.linkedin.com/in/arvind-srinivasan-46207a172/")[in/arvind-srinivasan]
-    #h(11pt)
+    #h(10pt)
     #icon-pin #h(2.5pt) Chennai, Tamil Nadu, India
   ]
 ]
@@ -91,7 +91,7 @@
 // SKILLS
 // ==============================================================================
 #section-header("Skills")
-#par(leading: 0.68em, spacing: 0.55em)[
+#par(leading: 0.58em, spacing: 0.40em)[
   {{SKILLS_BLOCK}}
 ]
 
@@ -106,14 +106,14 @@
   [*Zoho Corporation Pvt Ltd*],
   [_Chennai, Tamil Nadu, India_],
 )
-#v(-3pt)
-#text(size: 9pt)[
+#v(-2.5pt)
+#text(size: 8.4pt)[
   _Lead - Engineering (Nov 2026 - Present)_ \
-  _Member of Technical Staff (Including Training) (Aug 2021 - Oct 2026)_
+  _Member of Technical Staff (May 2022 - Oct 2026)_
 ]
-#v(1pt)
-Promoted to Lead - Engineering. Own and evolve critical backend and data platform infrastructure for 10M+ users. Take complete accountability for operational health, observability, and SLA compliance across systems handling tens of millions of daily requests. Directly mentor 3 junior engineers.
-#v(1pt)
+#v(0.8pt)
+Own and evolve mission-critical IAM infrastructure and backend platform services at Zoho handling tens of millions of daily requests. Responsible for monitoring service performance and failures, diagnosing root causes, and ensuring high availability and reliability across distributed environments.
+#v(0.8pt)
 {{EXPERIENCE_BULLETS}}
 
 // ==============================================================================
@@ -124,23 +124,25 @@ Promoted to Lead - Engineering. Own and evolve critical backend and data platfor
 #grid(
   columns: (1fr, auto),
   align: (left, right),
+  [*Enterprise RAG Knowledge Engine (GitHub)*],
+  [_10/2026 - Present_],
+)
+#v(-2pt)
+- Architected a stateful Retrieval-Augmented Generation (RAG) backend utilizing Java, Spring Boot, and PostgreSQL (pgvector) to transform personal and enterprise notes into a searchable vector knowledge base.
+- Engineered custom Markdown AST parsers for logical document chunking and utilized JSONB metadata isolation for vector similarity search, alongside real-time token streaming via Spring ResponseBodyEmitter.
+- *Tech:* Java, Spring Boot, LangChain4j, RAG, PostgreSQL (pgvector), Docker, Server-Sent Events (SSE), CommonMark
+
+#v(2pt)
+#grid(
+  columns: (1fr, auto),
+  align: (left, right),
   [*Multi-Agent IAM Orchestration*],
   [_05/2026 - Present_],
 )
 #v(-2pt)
-- Built a multi-agent orchestration prototype using Java and LangChain to delegate Zoho IAM API operations through natural-language workflows.
-- Designed task-routing agents for group provisioning and user session management with structured validation against backend APIs.
-
-#v(3pt)
-#grid(
-  columns: (1fr, auto),
-  align: (left, right),
-  [*Second Brain RAG — Note-Taking Knowledge Engine (GitHub)*],
-  [_10/2026 - Present_],
-)
-#v(-2pt)
-- Built a note-taking application enabling automated semantic search over past Markdown and PDF notes using Java, Spring Boot, LangChain4j, and PostgreSQL (pgvector).
-- Implemented CommonMark AST chunking and Server-Sent Events (SSE) streaming to deliver low-latency, context-grounded retrieval over personal knowledge bases.
+- Developed an experimental multi-agent orchestration framework prototype using LangChain4j and Java to automate enterprise infrastructure tasks through natural language.
+- Integrated LLM-driven execution flows to securely invoke backend APIs for automated session management and group creation workflows.
+- *Tech:* Java, LangChain4j, Zoho IAM APIs
 
 // ==============================================================================
 // EDUCATION
@@ -150,7 +152,7 @@ Promoted to Lead - Engineering. Own and evolve critical backend and data platfor
 #grid(
   columns: (1fr, auto),
   align: (left, right),
-  row-gutter: 3.5pt,
+  row-gutter: 2pt,
   [*B.E. in Computer Science*],
   [*Kumaraguru College of Technology, Coimbatore* #h(4pt) _2018 - 2022_],
   [CGPA: 9.07],
