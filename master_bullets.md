@@ -1,21 +1,27 @@
 # Verified Master Scratchpad — Arvind B S
 
 ## Summary Variants
-- **Backend & Distributed Systems:** Lead Backend Engineer with 5+ years of experience architecting high-concurrency Java systems, centralized RBAC/IAM authorization infrastructure, and distributed batch pipelines processing 100M+ daily events. Proven track record leading zero-downtime migrations across 100+ REST endpoints serving 15M daily requests and prototyping RAG/agentic backend workflows.
-- **Data Platform & High-Throughput Engineering:** Lead Backend & Data Platform Engineer with 5+ years of experience building distributed ingestion and query infrastructure in Java, Apache Spark, and HDFS (ORC & MapFile) handling 100M+ daily events. Experienced in high-throughput MySQL/Redis transactional systems, zero-downtime schema migrations, and applied GenAI retrieval pipelines.
-- **Security, IAM & Platform Infrastructure:** Lead Engineering owner for core Groups and IAM infrastructure with 5+ years of experience designing Zanzibar-inspired RBAC authorization gateways, custom YAML/JEXL policy engines, and thread-safe membership services for 10M+ users.
+- **Default / General Backend:** Lead Backend Engineer with 4+ years of experience designing, building, and operating production-grade distributed systems, backend platform services, and enterprise authorization frameworks. Proven track record of scaling mission-critical platforms for 10M+ users, monitoring performance and diagnostic metrics, and executing zero-downtime migrations. Hands-on backend experience utilizing Java and Spring Boot, complemented by exposure to AI/LLM agent frameworks and RAG vector search integration.
+- **Data Platform & High-Throughput:** Lead Backend Engineer with 4+ years of experience building HDFS-based high-volume audit platforms with ORC columnar compression, hourly batch ingestion pipelines persisting 100M+ daily events under strict SLAs, and Apache Spark distributed query engines, alongside zero-downtime REST API migrations and MySQL transactional wrappers.
+- **Platform Architecture & Security:** Lead Backend Engineer specializing in Hexagonal Architecture, CQRS, unified RBAC gateways, custom YAML/JEXL policy DSLs, and thread-safe rule-based membership frameworks serving 10M+ users and 15M daily API calls.
 
-## Verified Core Skills
-- **Languages:** Java, SQL
-- **Data & Distributed Systems:** Apache Spark, HDFS (ORC and MapFile), Distributed Systems, High-Throughput Batch Processing
-- **Databases & Caching:** MySQL, Redis
-- **Architecture & Security:** RESTful APIs, Microservices, RBAC, Custom DSL (YAML, JEXL), Concurrency, Zero-Downtime Migrations
-- **Frameworks, Build & Tools:** Apache Tomcat, Protocol Buffers, Git, Maven, Ant, TestNG
-- **Exposure to (Strictly Limited):** Kafka, PostgreSQL (pgvector), Spring Boot, Retrieval-Augmented Generation (RAG), LangChain4j, Docker
+## Verified Core Skills (Exact Categories)
+- **Programming Languages:** Java, SQL
+- **Frameworks & Platforms:** Apache Spark, Apache Tomcat, Protocol Buffers
+- **Databases & Storage:** MySQL, HDFS (ORC & MapFile)
+- **Architecture & Patterns:** Distributed Systems, Backend Platform Development, Idempotent API Design, Event-Driven Architecture, DSL Design, RBAC, Multi-tenant Architecture, CQRS, Hexagonal Architecture
+- **Tools & Testing:** Git, Maven, Ant, TestNG, JEXL
+- **Exposure to (Strictly Limited):** Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker
 
-## Zoho Corporation Pvt Ltd — Verified Experience Bullets
-- **Large-Scale Distributed Audit Pipeline:** Architected an HDFS-based distributed audit storage and query platform processing 100M+ daily events via hourly Apache Spark ingestion pipelines; migrated storage from MapFile to ORC columnar format to accelerate write throughput and built a custom class-loaded distributed query engine for low-latency operational investigations.
-- **Zero-Downtime API & Data Migrations:** Spearheaded zero-downtime data model and API migrations for the UnifiedGroups schema across 100+ legacy REST endpoints serving 15M daily calls, enforcing idempotent API contracts and backward-compatible rollouts to maintain uninterrupted availability.
-- **Centralized RBAC & Policy Engine:** Architected a centralized Zanzibar-inspired RBAC authorization gateway and custom YAML-based IAM Policy Language (IPL) DSL with JEXL validation serving 10M+ users, isolating domain authorization logic and enforcing strict production SLAs.
-- **Core Concurrency & Engine Optimization:** Stabilized and re-engineered Zoho's core Groups engine by resolving 100+ production defects and designing a thread-safe dynamic membership framework capable of handling concurrent mid-population joins and bulk mutations without race conditions.
-- **Transactional Consistency & Reliability:** Built a non-invasive framework-level transactional wrapper over MySQL native transactions that guarantees cross-system consistency by automatically rolling back paired Redis cache mutations and audit log writes on transaction failure without altering existing API contracts.
+## Zoho Corporation Pvt Ltd — Verified Experience Bullets (ALL 7 MUST BE PRESERVED)
+- **Mission-Critical Centralized Authorization Architecture:** Drive technical design for a unified RBAC system serving as a security-critical access control gateway. Leveraged Hexagonal Architecture and CQRS to decouple backend logic and optimize read-heavy evaluations for complex enterprise scenarios.
+- **Server-Side Access Control Policy Engine:** Co-designed the company's IAM Policy Language (IPL), a custom YAML-based DSL serving as the server-side ACL layer across backend APIs. Pre-validated policies via JEXL at build-time to eliminate runtime overhead and ensure rapid, reliable policy enforcement.
+- **High-Scale Identity Provisioning & Concurrency:** Revamped Zoho's core Groups platform serving 10M+ users, resolving 100+ critical bugs. Engineered a dynamic rule-based membership framework with rigorous concurrency and thread-safety controls for bulk data processing and mid-population joins.
+- **Low-Latency Resilient API Migration:** Led architectural overhaul of the UnifiedGroups schema across 100+ legacy RESTful backend services handling 15M daily calls. Applied idempotent design principles to guarantee zero downtime and optimal service performance.
+- **Core Framework Transaction Consistency:** Engineered a framework-level transactional wrapper leveraging MySQL native transactions. Enabled strict database atomicity, ensuring automated rollbacks for Redis cache operations and audit logs during downstream failures.
+- **Distributed Audit & Performance Monitoring:** Built an HDFS-based high-volume audit platform with ORC columnar compression. Developed an hourly batch ingestion pipeline persisting 100M+ daily events under strict SLAs, accompanied by an Apache Spark distributed query engine for operational troubleshooting and performance analysis.
+- **Incident Response & Diagnostics:** Act as the primary on-call technical escalation point, monitoring service metrics and failures to rapidly diagnose root causes and maintain strict SLA compliance across mission-critical systems.
+
+## Verified Projects
+- **Enterprise RAG Knowledge Engine (GitHub) (10/2026 - Present):** Architected a stateful Retrieval-Augmented Generation (RAG) backend utilizing Java, Spring Boot, and PostgreSQL (pgvector) to transform personal and enterprise notes into a searchable vector knowledge base. Engineered custom Markdown AST parsers for logical document chunking and utilized JSONB metadata isolation for vector similarity search, alongside real-time token streaming via Spring ResponseBodyEmitter. Tech: Java, Spring Boot, LangChain4j, RAG, PostgreSQL (pgvector), Docker, Server-Sent Events (SSE), CommonMark.
+- **Multi-Agent IAM Orchestration (05/2026 - Present):** Developed an experimental multi-agent orchestration framework prototype using LangChain4j and Java to automate enterprise infrastructure tasks through natural language. Integrated LLM-driven execution flows to securely invoke backend APIs for automated session management and group creation workflows. Tech: Java, LangChain4j, Zoho IAM APIs.
