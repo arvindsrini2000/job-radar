@@ -310,35 +310,37 @@ MIN_EXP_RE = re.compile(
 # 2. VERIFIED SKILL & SYNONYM INVENTORY (Zero-Hallucination Guardrails)
 # ==============================================================================
 CORE_VERIFIED_SKILLS = {
-    "Java": ("Languages", [r"\bjava\b", r"\bjvm\b", r"\bjdk\b", r"\bcore java\b"]),
-    "SQL": ("Languages", [r"\bsql\b", r"\brdbms\b", r"\brelational database(?:s)?\b", r"\bquery optimization\b"]),
-    "MySQL (InnoDB)": ("Databases & Caching", [r"\bmysql\b", r"\binnodb\b", r"\bacid\b", r"\btransactions?\b"]),
-    "Redis": ("Databases & Caching", [r"\bredis\b", r"\bcach(?:e|ing)\b", r"\bin-memory\b", r"\bdistributed cache\b"]),
-    "Distributed Systems": ("Data & Distributed Systems", [r"\bdistributed systems?\b", r"\bscalab(?:le|ility)\b", r"\bfault[- ]toleran(?:t|ce)\b", r"\bhigh availability\b"]),
-    "Apache Spark": ("Data & Distributed Systems", [r"\b(?:apache\s+)?spark\b"]),
-    "HDFS (ORC and MapFile)": ("Data & Distributed Systems", [r"\bhdfs\b", r"\bhadoop\b", r"\borc\b", r"\bcolumnar\b"]),
-    "High-Throughput Batch Processing": ("Data & Distributed Systems", [r"\bhigh[- ]throughput\b", r"\blow[- ]latency\b", r"\bbatch processing\b", r"\bdata ingestion\b", r"\bdata pipeline(?:s)?\b"]),
-    "RESTful APIs": ("Architecture & Security", [r"\brest(?:ful)?\s*apis?\b", r"\bweb\s*apis?\b", r"\bapi\s*design\b", r"\bidempoten(?:t|cy)\b"]),
-    "Microservices": ("Architecture & Security", [r"\bmicroservices?\b", r"\bdistributed services?\b"]),
-    "Concurrency": ("Architecture & Security", [r"\bconcurren(?:t|cy)\b", r"\bmultithread(?:ed|ing)\b", r"\bmulti-thread(?:ed|ing)\b", r"\bthread[- ]safe(?:ty)?\b", r"\brace condition(?:s)?\b"]),
-    "RBAC": ("Architecture & Security", [r"\brbac\b", r"\bauthorization\b", r"\baccess control\b", r"\bmulti-tenant\b"]),
-    "Zero-Downtime Migrations": ("Architecture & Security", [r"\bzero[- ]downtime\b", r"\bschema migration(?:s)?\b", r"\bdata migration(?:s)?\b", r"\bbackward[- ]compatib(?:le|ility)\b"]),
-    "Apache Tomcat": ("Frameworks, Build & Tools", [r"\btomcat\b", r"\bservlet(?:s)?\b"]),
-    "Protocol Buffers": ("Frameworks, Build & Tools", [r"\bprotocol buffers?\b", r"\bprotobuf\b"]),
-    "JEXL": ("Frameworks, Build & Tools", [r"\bjexl\b", r"\bdsl\b", r"\bpolicy engine\b"]),
-    "Maven": ("Frameworks, Build & Tools", [r"\bmaven\b"]),
-    "Ant": ("Frameworks, Build & Tools", [r"\bant\b"]),
-    "Git": ("Frameworks, Build & Tools", [r"\bgit\b", r"\bgithub\b", r"\bcode review(?:s)?\b"]),
-    "TestNG": ("Frameworks, Build & Tools", [r"\btestng\b", r"\bunit test(?:ing|s)?\b", r"\bintegration test(?:ing|s)?\b"]),
+    "Java": ("Programming Languages", [r"\bjava\b", r"\bjvm\b", r"\bjdk\b", r"\bcore java\b"]),
+    "SQL": ("Programming Languages", [r"\bsql\b", r"\brdbms\b", r"\brelational database(?:s)?\b", r"\bquery optimization\b"]),
+    "Apache Spark": ("Frameworks & Platforms", [r"\b(?:apache\s+)?spark\b"]),
+    "Apache Tomcat": ("Frameworks & Platforms", [r"\btomcat\b", r"\bservlet(?:s)?\b"]),
+    "Protocol Buffers": ("Frameworks & Platforms", [r"\bprotocol buffers?\b", r"\bprotobuf\b"]),
+    "MySQL": ("Databases & Storage", [r"\bmysql\b", r"\binnodb\b", r"\bacid\b", r"\btransactions?\b"]),
+    "HDFS (ORC & MapFile)": ("Databases & Storage", [r"\bhdfs\b", r"\bhadoop\b", r"\borc\b", r"\bcolumnar\b", r"\bmapfile\b"]),
+    "Distributed Systems": ("Architecture & Patterns", [r"\bdistributed systems?\b", r"\bscalab(?:le|ility)\b", r"\bfault[- ]toleran(?:t|ce)\b", r"\bhigh availability\b"]),
+    "Backend Platform Development": ("Architecture & Patterns", [r"\bbackend\b", r"\bplatform\b", r"\bmicroservices?\b"]),
+    "Idempotent API Design": ("Architecture & Patterns", [r"\bidempoten(?:t|cy)\b", r"\brest(?:ful)?\s*apis?\b", r"\bapi\s*design\b", r"\bzero[- ]downtime\b"]),
+    "Event-Driven Architecture": ("Architecture & Patterns", [r"\bevent[- ]driven\b", r"\bbatch processing\b", r"\bdata pipeline(?:s)?\b"]),
+    "DSL Design": ("Architecture & Patterns", [r"\bdsl\b", r"\bpolicy engine\b", r"\byaml\b"]),
+    "RBAC": ("Architecture & Patterns", [r"\brbac\b", r"\biam\b", r"\bauthorization\b", r"\baccess control\b", r"\bacl\b"]),
+    "Multi-tenant Architecture": ("Architecture & Patterns", [r"\bmulti[- ]tenant\b", r"\bsaas\b"]),
+    "CQRS": ("Architecture & Patterns", [r"\bcqrs\b", r"\bread[- ]heavy\b"]),
+    "Hexagonal Architecture": ("Architecture & Patterns", [r"\bhexagonal\b", r"\bclean architecture\b", r"\bports and adapters\b"]),
+    "Git": ("Tools & Testing", [r"\bgit\b", r"\bgithub\b", r"\bcode review(?:s)?\b"]),
+    "Maven": ("Tools & Testing", [r"\bmaven\b"]),
+    "Ant": ("Tools & Testing", [r"\bant\b"]),
+    "TestNG": ("Tools & Testing", [r"\btestng\b", r"\bunit test(?:ing|s)?\b", r"\bintegration test(?:ing|s)?\b"]),
+    "JEXL": ("Tools & Testing", [r"\bjexl\b"]),
 }
 
 EXPOSURE_VERIFIED_SKILLS = {
-    "Spring Boot": [r"\bspring\s*boot\b", r"\bspring\b"],
+    "Kafka": [r"\bkafka\b", r"\bmessage broker(?:s)?\b", r"\bstreaming\b", r"\bpub/?sub\b"],
     "PostgreSQL (pgvector)": [r"\bpostgres(?:ql)?\b", r"\bpgvector\b", r"\bvector\s*(?:db|database|search)\b"],
-    "Kafka": [r"\bkafka\b", r"\bmessage broker(?:s)?\b", r"\bevent[- ]driven\b", r"\bstreaming\b", r"\bpub/?sub\b"],
-    "Docker": [r"\bdocker\b", r"\bcontainer(?:s|ization|ized)?\b"],
-    "Retrieval-Augmented Generation (RAG)": [r"\brag\b", r"\bretrieval[- ]augmented\b", r"\bsemantic search\b", r"\bllm(?:s)?\b", r"\bgenerative ai\b", r"\bgenai\b"],
+    "Spring Boot": [r"\bspring\s*boot\b", r"\bspring\b"],
+    "Redis": [r"\bredis\b", r"\bcach(?:e|ing)\b", r"\bin-memory\b", r"\bdistributed cache\b"],
+    "RAG": [r"\brag\b", r"\bretrieval[- ]augmented\b", r"\bsemantic search\b", r"\bllm(?:s)?\b", r"\bgenerative ai\b", r"\bgenai\b"],
     "LangChain4j": [r"\blangchain(?:4j)?\b", r"\bagentic\b", r"\bai agent(?:s)?\b", r"\bmulti-agent\b"],
+    "Docker": [r"\bdocker\b", r"\bcontainer(?:s|ization|ized)?\b"],
 }
 
 COMMON_UNVERIFIED_TERMS = {
@@ -360,30 +362,33 @@ COMMON_UNVERIFIED_TERMS = {
     "Terraform": r"\bterraform\b",
 }
 
-DEFAULT_HEADLINE = "Lead Backend & Distributed Systems Engineer"
+DEFAULT_HEADLINE = "Backend Engineer"
 DEFAULT_SUMMARY = (
-    "Lead Backend Engineer with 5+ years of experience architecting high-concurrency Java systems, "
-    "centralized RBAC authorization infrastructure, and distributed batch pipelines processing "
-    "100M+ daily events. Proven track record leading zero-downtime migrations across 100+ REST "
-    "endpoints serving 15M daily requests and prototyping RAG/agentic backend workflows."
+    "Lead Backend Engineer with 4+ years of experience designing, building, and operating "
+    "production-grade distributed systems, backend platform services, and enterprise authorization "
+    "frameworks. Proven track record of scaling mission-critical platforms for 10M+ users, "
+    "monitoring performance and diagnostic metrics, and executing zero-downtime migrations. "
+    "Hands-on backend experience utilizing Java and Spring Boot, complemented by exposure to "
+    "AI/LLM agent frameworks and RAG vector search integration."
 )
 DEFAULT_SKILL_LINES = [
-    "Languages: Java, SQL",
-    "Data & Distributed Systems: Apache Spark, HDFS (ORC and MapFile), Distributed Systems, High-Throughput Batch Processing",
-    "Databases & Caching: MySQL (InnoDB), Redis",
-    "Architecture & Security: RESTful APIs, Microservices, RBAC, Concurrency, Zero-Downtime Migrations",
-    "Frameworks, Build & Tools: Apache Tomcat, Protocol Buffers, Git, Maven, Ant, TestNG, JEXL",
+    "Programming Languages: Java, SQL",
+    "Frameworks & Platforms: Apache Spark, Apache Tomcat, Protocol Buffers",
+    "Databases & Storage: MySQL, HDFS (ORC & MapFile)",
+    "Architecture & Patterns: Distributed Systems, Backend Platform Development, Idempotent API Design, Event-Driven Architecture, DSL Design, RBAC, Multi-tenant Architecture, CQRS, Hexagonal Architecture",
+    "Tools & Testing: Git, Maven, Ant, TestNG, JEXL",
 ]
 DEFAULT_EXPOSURE = [
-    "Kafka", "PostgreSQL (pgvector)", "Spring Boot",
-    "Retrieval-Augmented Generation (RAG)", "LangChain4j", "Docker"
+    "Kafka", "PostgreSQL (pgvector)", "Spring Boot", "Redis", "RAG", "LangChain4j", "Docker"
 ]
 DEFAULT_BULLETS = [
-    "Large-Scale Distributed Audit Pipeline: Architected an HDFS-based distributed audit storage and query platform processing 100M+ daily events via hourly Apache Spark ingestion pipelines; migrated storage from MapFile to ORC columnar format to accelerate write throughput and built a custom class-loaded distributed query engine for low-latency operational investigations.",
-    "Zero-Downtime API & Data Migrations: Spearheaded zero-downtime data model and API migrations for the UnifiedGroups schema across 100+ legacy REST endpoints serving 15M daily calls, enforcing idempotent API contracts and backward-compatible rollouts to maintain uninterrupted availability.",
-    "Centralized RBAC & Policy Engine: Architected a centralized Zanzibar-inspired RBAC authorization gateway and custom YAML-based policy DSL with JEXL validation serving 10M+ users, isolating domain authorization logic and enforcing strict production SLAs.",
-    "Core Concurrency & Engine Optimization: Stabilized and re-engineered Zoho's core Groups engine by resolving 100+ production defects and designing a thread-safe dynamic membership framework capable of handling concurrent mid-population joins and bulk mutations without race conditions.",
-    "Transactional Consistency & Reliability: Built a non-invasive framework-level transactional wrapper over MySQL native transactions that guarantees cross-system consistency by automatically rolling back paired Redis cache mutations and audit log writes on transaction failure without altering existing API contracts.",
+    "Mission-Critical Centralized Authorization Architecture: Drive technical design for a unified RBAC system serving as a security-critical access control gateway. Leveraged Hexagonal Architecture and CQRS to decouple backend logic and optimize read-heavy evaluations for complex enterprise scenarios.",
+    "Server-Side Access Control Policy Engine: Co-designed the company's IAM Policy Language (IPL), a custom YAML-based DSL serving as the server-side ACL layer across backend APIs. Pre-validated policies via JEXL at build-time to eliminate runtime overhead and ensure rapid, reliable policy enforcement.",
+    "High-Scale Identity Provisioning & Concurrency: Revamped Zoho's core Groups platform serving 10M+ users, resolving 100+ critical bugs. Engineered a dynamic rule-based membership framework with rigorous concurrency and thread-safety controls for bulk data processing and mid-population joins.",
+    "Low-Latency Resilient API Migration: Led architectural overhaul of the UnifiedGroups schema across 100+ legacy RESTful backend services handling 15M daily calls. Applied idempotent design principles to guarantee zero downtime and optimal service performance.",
+    "Core Framework Transaction Consistency: Engineered a framework-level transactional wrapper leveraging MySQL native transactions. Enabled strict database atomicity, ensuring automated rollbacks for Redis cache operations and audit logs during downstream failures.",
+    "Distributed Audit & Performance Monitoring: Built an HDFS-based high-volume audit platform with ORC columnar compression. Developed an hourly batch ingestion pipeline persisting 100M+ daily events under strict SLAs, accompanied by an Apache Spark distributed query engine for operational troubleshooting and performance analysis.",
+    "Incident Response & Diagnostics: Act as the primary on-call technical escalation point, monitoring service metrics and failures to rapidly diagnose root causes and maintain strict SLA compliance across mission-critical systems.",
 ]
 
 
@@ -401,11 +406,17 @@ Given a Job Description (JD), verified scratchpad (`master_bullets.md`), `MUST_I
 
 NON-NEGOTIABLE RULES:
 1. NEVER use any term in `FORBIDDEN_TERMS` anywhere in your output.
-2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or inflate metrics beyond `master_bullets.md`.
-3. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills: Java, SQL, MySQL (InnoDB), Redis, Distributed Systems, Apache Spark, HDFS (ORC and MapFile), High-Throughput Batch Processing, RESTful APIs, Microservices, Concurrency, RBAC, Zero-Downtime Migrations, Apache Tomcat, Protocol Buffers, JEXL, Maven, Ant, Git, TestNG. Do NOT add Java version numbers or IAM.
-4. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Retrieval-Augmented Generation (RAG), LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first. NEVER put `exposure_items` inside `skill_lines` or Zoho experience bullets.
-5. Include every `MUST_INCLUDE_CORE` keyword in `skill_lines` and weave relevant matched JD terminology naturally into `summary` and `experience_bullets` strictly grounded in Arvind's verified Zoho achievements.
-6. Return 5 categorized `skill_lines` (`Category: item1, item2`), 6 `exposure_items`, and 5 concise `experience_bullets` (`Bold Lead-In: impact statement`) that fit cleanly on 1 single A4 page.
+2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or alter/omit verified Zoho contributions from `master_bullets.md`.
+3. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills across these 5 exact categories:
+   - Programming Languages: Java, SQL
+   - Frameworks & Platforms: Apache Spark, Apache Tomcat, Protocol Buffers
+   - Databases & Storage: MySQL, HDFS (ORC & MapFile)
+   - Architecture & Patterns: Distributed Systems, Backend Platform Development, Idempotent API Design, Event-Driven Architecture, DSL Design, RBAC, Multi-tenant Architecture, CQRS, Hexagonal Architecture
+   - Tools & Testing: Git, Maven, Ant, TestNG, JEXL
+   Do NOT add Java version numbers (like Java 11/17/21).
+4. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first.
+5. PRESERVE ALL 7 Zoho experience pillars from `master_bullets.md` (Centralized RBAC/Hexagonal/CQRS, IPL/YAML/JEXL policy engine, Groups 10M+ users/100+ bugs/dynamic rule-based membership/mid-population joins, UnifiedGroups 100+ REST APIs/15M calls/zero-downtime, MySQL transactional wrapper/Redis & audit rollbacks, HDFS/ORC/100M+ daily events/Spark query engine, On-call Incident Response & Diagnostics). Reorder them so the most JD-relevant pillars come first, and lightly align phrasing to the JD without dropping any metric or technical detail.
+6. Return 5 categorized `skill_lines`, all 7 `exposure_items`, and all 7 concise `experience_bullets` (`Bold Lead-In: impact statement`) that fit cleanly on 1 single A4 page.
 """
 
 
@@ -898,7 +909,7 @@ def enforce_verified_content(
     matched_exposure: list[str],
     forbidden_terms: list[str],
 ) -> tuple[str, str, list[str], list[str], list[str]]:
-    """Audits LLM output against verified skills, ensures matched JD keywords are present, and strips hallucinations."""
+    """Audits LLM output against verified skills, preserves all 7 Zoho bullets, and strips hallucinations."""
     if tailored is None:
         headline = DEFAULT_HEADLINE
         summary = DEFAULT_SUMMARY
@@ -911,6 +922,10 @@ def enforce_verified_content(
         raw_skill_lines = tailored.skill_lines or list(DEFAULT_SKILL_LINES)
         raw_exposure = tailored.exposure_items or list(DEFAULT_EXPOSURE)
         bullets = tailored.experience_bullets or list(DEFAULT_BULLETS)
+
+    # Guardrail: if the LLM dropped any of the 7 pillars, fall back to the full 7 verified bullets
+    if len(bullets) < 7:
+        bullets = list(DEFAULT_BULLETS)
 
     for bad in forbidden_terms:
         pat = COMMON_UNVERIFIED_TERMS.get(bad)
@@ -925,11 +940,11 @@ def enforce_verified_content(
     base_exposure_lookup = {k.split("(")[0].strip().lower(): k for k in EXPOSURE_VERIFIED_SKILLS}
 
     categorized: dict[str, list[str]] = {
-        "Languages": [],
-        "Data & Distributed Systems": [],
-        "Databases & Caching": [],
-        "Architecture & Security": [],
-        "Frameworks, Build & Tools": [],
+        "Programming Languages": [],
+        "Frameworks & Platforms": [],
+        "Databases & Storage": [],
+        "Architecture & Patterns": [],
+        "Tools & Testing": [],
     }
 
     for line in raw_skill_lines:
@@ -945,15 +960,19 @@ def enforce_verified_content(
                 if canonical not in categorized[cat]:
                     categorized[cat].append(canonical)
 
+    # Guarantee every matched JD core skill is placed at the front of its category
     for canonical in matched_core:
         cat = CORE_VERIFIED_SKILLS[canonical][0]
-        if canonical not in categorized[cat]:
-            categorized[cat].insert(0, canonical)
+        if canonical in categorized[cat]:
+            categorized[cat].remove(canonical)
+        categorized[cat].insert(0, canonical)
 
+    # Preserve every verified skill from your defaults so nothing is silently dropped
     for def_line in DEFAULT_SKILL_LINES:
         cat, items_str = def_line.split(":", 1)
-        if not categorized[cat]:
-            categorized[cat] = [x.strip() for x in items_str.split(",")]
+        for item in [x.strip() for x in items_str.split(",")]:
+            if item not in categorized[cat]:
+                categorized[cat].append(item)
 
     clean_skill_lines = [
         f"{cat}: {', '.join(items)}"
@@ -969,7 +988,7 @@ def enforce_verified_content(
         if canonical and canonical not in clean_exposure:
             clean_exposure.append(canonical)
 
-    return headline, summary, clean_skill_lines, clean_exposure, bullets[:5]
+    return headline, summary, clean_skill_lines, clean_exposure, bullets[:7]
 
 
 def compile_resume_pdf(
