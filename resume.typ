@@ -77,7 +77,7 @@
     #h(10pt)
     #icon-linkedin #h(2.5pt) #link("https://www.linkedin.com/in/arvind-srinivasan-46207a172/")[in/arvind-srinivasan]
     #h(10pt)
-    #icon-pin #h(2.5pt) Chennai, India (Open to Relocate)
+    #icon-pin #h(2.5pt) Chennai (Open to Relocate)
   ]
 ]
 
