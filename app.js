@@ -1,4 +1,14 @@
-import { $typst } from "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts@0.5.2-rc5/dist/esm/contrib/snippet.mjs";
+import { $typst } from "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts@0.5.5/dist/esm/contrib/snippet.mjs";
+
+$typst.setCompilerInitOptions({
+  getModule: () =>
+    "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.5.5/pkg/typst_ts_web_compiler_bg.wasm",
+});
+
+$typst.setRendererInitOptions({
+  getModule: () =>
+    "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer@0.5.5/pkg/typst_ts_renderer_bg.wasm",
+});
 
 const CORE_SKILLS = {
   "Java": { cat: "Programming Languages", res: [/\bjava\b/i, /\bjvm\b/i, /\bjdk\b/i, /\bcore java\b/i] },
@@ -39,7 +49,7 @@ const FORBIDDEN_TERMS = {
   "GCP": /\bgcp\b|\bgoogle cloud\b/gi,
   "Azure": /\bazure\b/gi,
   "Kubernetes": /\bkubernetes\b|\bk8s\b/gi,
-  "Golang": /\bgolang\b|\bgo\b/gi,
+  "Golang": /\bgolang\b|\bgo\s+lang\b/gi,
   "Python": /\bpython\b/gi,
   "Scala": /\bscala\b/gi,
   "gRPC": /\bgrpc\b/gi,
@@ -112,18 +122,29 @@ async function init() {
       fetch("./resume.typ"),
       fetch("./master_bullets.md"),
     ]);
+    if (!tplRes.ok) throw new Error(`Failed to load resume.typ (${tplRes.status})`);
+    if (!padRes.ok) throw new Error(`Failed to load master_bullets.md (${padRes.status})`);
+
     templateText = await tplRes.text();
     scratchpadText = await padRes.text();
 
-    // Ensure WebAssembly compiler is initialized
-    await $typst.pdf({ mainContent: "#set page(paper: \"a4\")\nTest" });
+    await $typst.pdf({ mainContent: '#set page(paper: "a4")\nReady' });
 
-    statusBadge.textContent = "Typst Ready";
-    statusBadge.classList.add("ready");
-    generateBtn.disabled = false;
+    if (statusBadge) {
+      statusBadge.textContent = "Typst Ready";
+      statusBadge.classList.add("ready");
+    }
+    if (generateBtn) generateBtn.disabled = false;
   } catch (err) {
-    statusBadge.textContent = "Init Error";
-    console.error(err);
+    console.error("Init error:", err);
+    if (statusBadge) {
+      statusBadge.textContent = "Init Error";
+      statusBadge.title = err.message;
+    }
+    if (auditPanel && logMessageEl) {
+      auditPanel.classList.remove("hidden");
+      logMessageEl.textContent = `Init failed: ${err.message}`;
+    }
   }
 }
 
@@ -285,7 +306,6 @@ generateBtn.addEventListener("click", async () => {
       modeNote = `Tailored with ${model}`;
     }
 
-    // Strip any forbidden terms from headline/summary/bullets
     for (const bad of audit.forbiddenFound) {
       const rx = FORBIDDEN_TERMS[bad];
       if (rx) {
@@ -295,6 +315,7 @@ generateBtn.addEventListener("click", async () => {
       }
     }
     headline = sanitizeLead(headline, DEFAULT_HEADLINE);
+    summary = sanitizeLead(summary, DEFAULT_SUMMARY);
 
     const typSource = buildFinalTypst(headline, summary, skillLines, exposureItems, bullets);
     const pdfBytes = await $typst.pdf({ mainContent: typSource });
