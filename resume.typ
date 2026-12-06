@@ -108,8 +108,7 @@
 )
 #v(-1pt)
 #text(size: 8.6pt)[
-  _Lead - Engineering (Nov 2026 - Present)_ \
-  _Member of Technical Staff (May 2022 - Oct 2026)_
+  _Member of Technical Staff (May 2022 - Present)_
 ]
 #v(2pt)
 Own and evolve mission-critical IAM infrastructure and backend platform services at Zoho handling tens of millions of daily requests. Responsible for monitoring service performance and failures, diagnosing root causes, and ensuring high availability and reliability across distributed environments.
