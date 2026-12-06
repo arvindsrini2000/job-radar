@@ -1,9 +1,9 @@
 # Verified Master Scratchpad — Arvind B S
 
 ## Summary Variants
-- **Default / General Backend:** Lead Backend Engineer with 4+ years of experience designing, building, and operating production-grade distributed systems, backend platform services, and enterprise authorization frameworks. Proven track record of scaling mission-critical platforms for 10M+ users, monitoring performance and diagnostic metrics, and executing zero-downtime migrations. Hands-on backend experience utilizing Java and Spring Boot, complemented by exposure to AI/LLM agent frameworks and RAG vector search integration.
-- **Data Platform & High-Throughput:** Lead Backend Engineer with 4+ years of experience building HDFS-based high-volume audit platforms with ORC columnar compression, hourly batch ingestion pipelines persisting 100M+ daily events under strict SLAs, and Apache Spark distributed query engines, alongside zero-downtime REST API migrations and MySQL transactional wrappers.
-- **Platform Architecture & Security:** Lead Backend Engineer specializing in Hexagonal Architecture, CQRS, unified RBAC gateways, custom YAML/JEXL policy DSLs, and thread-safe rule-based membership frameworks serving 10M+ users and 15M daily API calls.
+- **Default / General Backend:** Backend Engineer with 4+ years of experience designing, building, and operating production-grade distributed systems, backend platform services, and enterprise authorization frameworks. Proven track record of scaling mission-critical platforms for 10M+ users, monitoring performance and diagnostic metrics, and executing zero-downtime migrations. Hands-on backend experience utilizing Java and SQL, complemented by exposure to Spring Boot, Kafka, AI/LLM agent frameworks, and RAG vector search integration.
+- **Data Platform & High-Throughput:** Backend & Data Platform Engineer with 4+ years of experience building HDFS-based high-volume audit platforms with ORC columnar compression, hourly batch ingestion pipelines persisting 100M+ daily events under strict SLAs, and Apache Spark distributed query engines, alongside zero-downtime REST API migrations and MySQL transactional wrappers.
+- **Platform Architecture & Security:** Backend Engineer specializing in Hexagonal Architecture, CQRS, unified RBAC gateways, custom YAML/JEXL policy DSLs, and thread-safe rule-based membership frameworks serving 10M+ users and 15M daily API calls.
 
 ## Verified Core Skills (Exact Categories)
 - **Programming Languages:** Java, SQL
