@@ -447,7 +447,7 @@ Given a Job Description (JD), verified scratchpad (`master_bullets.md`), `MUST_I
 NON-NEGOTIABLE RULES:
 1. NEVER use any term in `FORBIDDEN_TERMS` anywhere in your output.
 2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or alter/omit verified Zoho contributions from `master_bullets.md`.
-3. POSITIONING: Always position Arvind as a hands-on IC ("Backend Engineer", or "Senior Backend Engineer" if the target role is Senior) in `headline` and `summary`. NEVER use the word "Lead" in `headline` or `summary` (his Zoho "Lead - Engineering" promotion already appears in Work Experience).
+3. POSITIONING: Always position Arvind as a hands-on IC ("Backend Engineer", or "Senior Backend Engineer" if the target role is Senior) in `headline` and `summary`. NEVER use the word "Lead" in `headline` or `summary`.
 4. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills across these 5 exact categories:
    - Programming Languages: Java, SQL
    - Frameworks & Platforms: Apache Spark, Apache Tomcat, Protocol Buffers
@@ -1014,19 +1014,15 @@ def enforce_verified_content(
         raw_exposure = tailored.exposure_items or list(DEFAULT_EXPOSURE)
         bullets = tailored.experience_bullets or list(DEFAULT_BULLETS)
 
-    # Strip "Lead" branding from headline/summary if the LLM slips it in
+    # Strip any "Lead" / "Tech Lead" phrasing from headline and summary
     headline = re.sub(
-        r"\bLead\s+(?:-\s*)?(?:Engineering\s+at\s+Zoho\s*[|\-—]?\s*)?",
+        r"\b(?:Technical\s+|Tech\s+|Team\s+)?Lead(?:ing)?\b[\s\-—|]*",
         "",
         headline,
         flags=re.IGNORECASE,
     ).strip(" |-—") or DEFAULT_HEADLINE
-    summary = re.sub(
-        r"\bLead\s+(Backend|Software|Platform|Engineering)",
-        r"\1",
-        summary,
-        flags=re.IGNORECASE,
-    )
+    summary = re.sub(r"\b(?:Technical\s+|Tech\s+|Team\s+)?Lead\s+(?=[A-Z])", "", summary)
+    summary = re.sub(r"\b(?:Technical\s+|Tech\s+|Team\s+)?Lead\b", "Senior", summary, flags=re.IGNORECASE)
 
     # Guardrail: if the LLM dropped any of the 7 pillars, fall back to the full 7 verified bullets
     if len(bullets) < 7:
