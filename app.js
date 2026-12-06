@@ -1,4 +1,4 @@
-import { $typst } from "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts@0.5.5/dist/esm/contrib/snippet.mjs";
+import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.5.5/dist/esm/contrib/all-in-one-lite.mjs";
 
 $typst.setCompilerInitOptions({
   getModule: () =>
