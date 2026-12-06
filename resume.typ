@@ -1,24 +1,24 @@
 #set page(
   paper: "a4",
-  margin: (x: 1.15cm, y: 0.85cm),
+  margin: (x: 1.2cm, y: 0.95cm),
 )
 
 #set text(
   font: ("Helvetica Neue", "Inter", "Arial"),
-  size: 8.5pt,
+  size: 8.8pt,
   fill: rgb("#1F2937"),
 )
 
 #set par(
-  leading: 0.54em,
-  spacing: 0.56em,
+  leading: 0.58em,
+  spacing: 0.64em,
   justify: false,
 )
 
 #set list(
   indent: 4pt,
   body-indent: 5pt,
-  spacing: 0.36em,
+  spacing: 0.42em,
 )
 
 // Pure Typst Vector Icons
@@ -55,22 +55,22 @@
 })
 
 #let section-header(title) = {
-  v(4.5pt)
-  text(size: 9.1pt, weight: "bold", tracking: 0.4pt, fill: rgb("#111827"), upper(title))
-  v(-4.2pt)
+  v(6pt)
+  text(size: 9.3pt, weight: "bold", tracking: 0.4pt, fill: rgb("#111827"), upper(title))
+  v(-4pt)
   line(length: 100%, stroke: 0.65pt + rgb("#9CA3AF"))
-  v(1.2pt)
+  v(2pt)
 }
 
 // ==============================================================================
 // HEADER
 // ==============================================================================
 #align(center)[
-  #text(size: 15.5pt, weight: "bold", fill: rgb("#111827"))[Arvind B S] \
-  #v(1.2pt)
-  #text(size: 9.5pt, weight: "medium", fill: rgb("#374151"))[{{HEADLINE}}] \
-  #v(2.5pt)
-  #text(size: 8.4pt, fill: rgb("#374151"))[
+  #text(size: 16pt, weight: "bold", fill: rgb("#111827"))[Arvind B S] \
+  #v(1.5pt)
+  #text(size: 9.8pt, weight: "medium", fill: rgb("#374151"))[{{HEADLINE}}] \
+  #v(3pt)
+  #text(size: 8.6pt, fill: rgb("#374151"))[
     #icon-mail #h(2.5pt) #link("mailto:arvindsrini2000@gmail.com")[arvindsrini2000\@gmail.com]
     #h(10pt)
     #icon-phone #h(2.5pt) (+91) 8825736539
@@ -91,7 +91,7 @@
 // SKILLS
 // ==============================================================================
 #section-header("Skills")
-#par(leading: 0.58em, spacing: 0.40em)[
+#par(leading: 0.62em, spacing: 0.45em)[
   {{SKILLS_BLOCK}}
 ]
 
@@ -106,14 +106,14 @@
   [*Zoho Corporation Pvt Ltd*],
   [_Chennai, Tamil Nadu, India_],
 )
-#v(-2.5pt)
-#text(size: 8.4pt)[
+#v(-1pt)
+#text(size: 8.6pt)[
   _Lead - Engineering (Nov 2026 - Present)_ \
   _Member of Technical Staff (May 2022 - Oct 2026)_
 ]
-#v(0.8pt)
+#v(2pt)
 Own and evolve mission-critical IAM infrastructure and backend platform services at Zoho handling tens of millions of daily requests. Responsible for monitoring service performance and failures, diagnosing root causes, and ensuring high availability and reliability across distributed environments.
-#v(0.8pt)
+#v(2pt)
 {{EXPERIENCE_BULLETS}}
 
 // ==============================================================================
@@ -127,19 +127,19 @@ Own and evolve mission-critical IAM infrastructure and backend platform services
   [*Enterprise RAG Knowledge Engine (GitHub)*],
   [_10/2026 - Present_],
 )
-#v(-2pt)
+#v(0.5pt)
 - Architected a stateful Retrieval-Augmented Generation (RAG) backend utilizing Java, Spring Boot, and PostgreSQL (pgvector) to transform personal and enterprise notes into a searchable vector knowledge base.
 - Engineered custom Markdown AST parsers for logical document chunking and utilized JSONB metadata isolation for vector similarity search, alongside real-time token streaming via Spring ResponseBodyEmitter.
 - *Tech:* Java, Spring Boot, LangChain4j, RAG, PostgreSQL (pgvector), Docker, Server-Sent Events (SSE), CommonMark
 
-#v(2pt)
+#v(4pt)
 #grid(
   columns: (1fr, auto),
   align: (left, right),
   [*Multi-Agent IAM Orchestration*],
   [_05/2026 - Present_],
 )
-#v(-2pt)
+#v(0.5pt)
 - Developed an experimental multi-agent orchestration framework prototype using LangChain4j and Java to automate enterprise infrastructure tasks through natural language.
 - Integrated LLM-driven execution flows to securely invoke backend APIs for automated session management and group creation workflows.
 - *Tech:* Java, LangChain4j, Zoho IAM APIs
@@ -152,11 +152,17 @@ Own and evolve mission-critical IAM infrastructure and backend platform services
 #grid(
   columns: (1fr, auto),
   align: (left, right),
-  row-gutter: 2pt,
+  row-gutter: 2.5pt,
   [*B.E. in Computer Science*],
   [*Kumaraguru College of Technology, Coimbatore* #h(4pt) _2018 - 2022_],
   [CGPA: 9.07],
   [],
+)
+#v(3pt)
+#grid(
+  columns: (1fr, auto),
+  align: (left, right),
+  row-gutter: 2.5pt,
   [*High School*],
   [*Holy Cross Matriculation Higher Secondary School, Salem*],
   [Percentage: 93.25%],
