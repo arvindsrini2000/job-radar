@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arvind B S — Instant JD Resume Builder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <div>
+        <h1>JD Resume Builder</h1>
+        <p class="subtitle">Paste a Job Description • Zero-Hallucination Guardrails • Instant 1-Page PDF</p>
+      </div>
+      <span id="status-badge" class="badge">Loading Typst WASM…</span>
+    </header>
+
+    <section class="card">
+      <div class="grid-2">
+        <label class="field">
+          <span>Company Name</span>
+          <input id="company-input" type="text" placeholder="e.g., Rippling, Wayfair, Intuit" />
+        </label>
+        <label class="field">
+          <span>Target Role Title</span>
+          <input id="role-input" type="text" placeholder="e.g., Senior Backend Engineer" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Job Description</span>
+        <textarea
+          id="jd-input"
+          rows="11"
+          placeholder="Paste the full job description here..."
+        ></textarea>
+      </label>
+
+      <details class="advanced">
+        <summary>Gemini Tailoring Settings (Optional — works without a key too)</summary>
+        <div class="grid-2 mt-2">
+          <label class="field">
+            <span>Gemini API Key (stored locally in browser)</span>
+            <input id="api-key-input" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <select id="model-select">
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="generate-btn" class="btn-primary" disabled>Generate &amp; Download PDF</button>
+        <button id="clear-btn" class="btn-secondary" type="button">Clear</button>
+      </div>
+    </section>
+
+    <section id="audit-panel" class="card hidden">
+      <h2>Keyword &amp; Guardrail Audit</h2>
+      <div class="audit-row">
+        <strong>Matched Core &amp; Exposure:</strong>
+        <span id="matched-tags">None</span>
+      </div>
+      <div class="audit-row">
+        <strong>Omitted Unverified JD Terms:</strong>
+        <span id="omitted-tags">None</span>
+      </div>
+      <div class="audit-row">
+        <strong>Headline Used:</strong>
+        <span id="headline-preview">—</span>
+      </div>
+      <p id="log-message" class="log"></p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
