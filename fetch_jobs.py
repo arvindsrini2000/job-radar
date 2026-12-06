@@ -39,7 +39,7 @@ STRICT_REQUIRE_EXPLICIT_YOE = False
 MAX_LINKEDIN_JD_FETCHES_PER_RUN = 18
 
 # ==============================================================================
-# 1. DIRECT CAREER SITE SLUGS (Greenhouse, Lever, Ashby, SmartRecruiters)
+# 1. DIRECT CAREER SITE SLUGS (Greenhouse, Lever, Ashby, SmartRecruiters, Workday)
 # ==============================================================================
 GREENHOUSE_BOARDS = {
     # Data, Distributed Systems & Databases
@@ -186,29 +186,62 @@ SMARTRECRUITERS_BOARDS = {
     "Arcesium": "Arcesium",
 }
 
+# Format: "Company": (tenant, wd_cluster, career_site_id)
+WORKDAY_BOARDS = {
+    "Salesforce": ("salesforce", "wd12", "External_Career_Site"),
+    "NVIDIA": ("nvidia", "wd5", "NVIDIAExternalCareerSite"),
+    "PayPal": ("paypal", "wd1", "jobs"),
+    "Walmart": ("walmart", "wd5", "WalmartExternal"),
+    "Workday": ("workday", "wd5", "Workday"),
+    "Mastercard": ("mastercard", "wd1", "CorporateCareers"),
+    "Target": ("target", "wd5", "targetcareers"),
+    "Autodesk": ("autodesk", "wd1", "Ext"),
+    "Fidelity": ("fmr", "wd1", "FidelityCareers"),
+    "Dell": ("dell", "wd1", "External"),
+    "Thomson Reuters": ("thomsonreuters", "wd5", "External_Career_Site"),
+    "S&P Global": ("spgi", "wd5", "SPGI_Careers"),
+    "Broadcom": ("broadcom", "wd1", "External_Career"),
+    "Cadence": ("cadence", "wd1", "External_Careers"),
+    "Synopsys": ("synopsys", "wd5", "External_Careers"),
+    "Cisco": ("cisco", "wd5", "Cisco_Careers"),
+    "HP": ("hp", "wd5", "ExternalCareerSite"),
+    "GE HealthCare": ("gehc", "wd5", "GEHealthCare"),
+    "Intel": ("intel", "wd1", "External"),
+}
+
 APPROVED_PRODUCT_COMPANIES = {
+    # Big Tech, Cloud, Hardware & Enterprise Product
     "amazon", "microsoft", "google", "apple", "meta", "netflix", "uber",
     "linkedin", "salesforce", "servicenow", "adobe", "oracle", "cisco",
     "nvidia", "qualcomm", "vmware", "broadcom", "netapp", "splunk",
     "snowflake", "datadog", "new relic", "amd", "micron", "samsung r&d",
-    "kla", "trimble", "genesys", "hewlett packard enterprise", "hpe",
-    "arista", "juniper", "fortinet", "check point", "radware",
+    "samsung", "intel", "sap", "sap labs", "kla", "trimble", "genesys",
+    "hewlett packard enterprise", "hpe", "hp", "dell", "honeywell",
+    "arista", "juniper", "fortinet", "check point", "radware", "citrix",
+    "synopsys", "cadence", "mediatek", "texas instruments", "veritas",
+    "mathworks", "appdynamics", "workday", "adp", "mcafee", "thomson reuters",
+    "s&p global", "snap", "snapchat", "twitter", "x corp", "disney+ hotstar",
+    "hotstar", "media.net", "directi", "bookmyshow",
+    # FinTech, Banking & Quant
     "paypal", "intuit", "stripe", "phonepe", "razorpay", "cred", "groww",
     "zerodha", "visa", "mastercard", "american express", "goldman sachs",
     "morgan stanley", "jpmorgan", "jpmorganchase", "wells fargo", "fidelity",
-    "barclays", "bny mellon", "bny", "citi", "citibank", "societe generale",
-    "ubs", "deutsche bank", "standard chartered", "hsbc", "transunion",
-    "experian", "equifax", "d.e. shaw", "de shaw", "arcesium",
-    "tower research", "plaid", "wise", "revolut", "billdesk", "juspay",
-    "cashfree", "setu", "smallcase", "slice", "jupiter", "fi money",
-    "bharatpe", "paytm", "pine labs", "toast", "coinbase", "robinhood",
-    "apexx", "youtrip", "zeta", "perfios", "navis", "wayfair",
+    "bank of america", "barclays", "bny mellon", "bny", "citi", "citibank",
+    "societe generale", "ubs", "deutsche bank", "standard chartered", "hsbc",
+    "transunion", "experian", "equifax", "d.e. shaw", "de shaw", "arcesium",
+    "tower research", "worldquant", "aqr", "aqr capital", "plaid", "wise",
+    "revolut", "billdesk", "juspay", "cashfree", "setu", "smallcase", "slice",
+    "jupiter", "fi money", "bharatpe", "paytm", "pine labs", "toast",
+    "coinbase", "robinhood", "apexx", "youtrip", "zeta", "perfios", "navis",
+    "wayfair",
+    # Consumer Internet & E-Commerce
     "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
     "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
     "coupang", "airbnb", "walmart", "walmart global tech", "target", "tesco",
     "lowe's", "lowes", "udaan", "porter", "rapido", "ather energy",
     "urban company", "lenskart", "nykaa", "sharechat", "inmobi", "glance",
     "dailyhunt", "dream11", "games24x7", "skillz",
+    # SaaS, Data, Security & AI
     "atlassian", "databricks", "confluent", "rubrik", "cohesity", "nutanix",
     "palo alto networks", "crowdstrike", "zscaler", "okta", "sailpoint",
     "cyberark", "proofpoint", "ping identity", "netskope", "sentinelone",
@@ -228,8 +261,14 @@ APPROVED_PRODUCT_COMPANIES = {
 
 HARD_BLOCK_TERMS = [
     "zoho", "staffing", "recruiting", "recruitment", "consultancy",
-    "global solutions", "global services", "tcs", "infosys", "wipro",
-    "cognizant", "accenture", "capgemini", "hcl", "deloitte", "ey", "pwc", "kpmg"
+    "global solutions", "global services",
+    # Service-based, IT outsourcing & consulting firms omitted
+    "tcs", "infosys", "wipro", "cognizant", "accenture", "capgemini", "hcl",
+    "deloitte", "ey", "pwc", "kpmg", "mindtree", "lti", "ltimindtree",
+    "tech mahindra", "genpact", "mphasis", "birlasoft", "happiest minds",
+    "ntt data", "luxoft", "dxc", "csc", "zs associates", "sapient",
+    "publicis sapient", "amdocs", "capco", "impetus", "aon", "thoughtworks",
+    "ibm", "mckinsey", "bcg", "bain",
 ]
 
 SKIP_TITLE_TERMS = [
@@ -256,7 +295,6 @@ SKIP_TITLE_TERMS = [
 
 TARGET_LOCATIONS = ("bengaluru", "bangalore", "chennai")
 
-# Broader queries so titles like "Software Engineer 2", "Staff SWE", and "Java Backend" are captured
 SEARCHES = [
     ("Backend Engineer Java", "Bengaluru"),
     ("Backend Engineer Java", "Chennai"),
@@ -266,16 +304,17 @@ SEARCHES = [
     ("Software Engineer Distributed Systems", "Bengaluru"),
     ("Java Developer Spring Boot", "Bengaluru"),
     ("Java Developer Spring Boot", "Chennai"),
+    ("AI Platform Engineer", "Bengaluru"),
+    ("Backend AI Engineer", "Bengaluru"),
 ]
 
 CORE_BACKEND_RE = re.compile(
-    r"\b(?:java|backend|back-end|microservices|restful|grpc|spring boot|distributed systems)\b",
+    r"\b(?:java|backend|back-end|microservices|restful|grpc|spring boot|distributed systems|ai platform|agentic|llm infrastructure|data pipeline)\b",
     re.IGNORECASE,
 )
 
-# Generic SWE titles used by Intuit, Rippling, Uber, LinkedIn, Atlassian when JD isn't loaded yet
 TITLE_ONLY_SWE_RE = re.compile(
-    r"\b(?:backend|back-end|java|distributed|platform|systems|software engineer\s*(?:2|ii|3|iii)?|senior software engineer|staff software engineer|sde[\s-]*(?:2|ii|3|iii))\b",
+    r"\b(?:backend|back-end|java|distributed|platform|systems|ai platform|ai engineer|software engineer\s*(?:2|ii|3|iii)?|senior software engineer|staff software engineer|sde[\s-]*(?:2|ii|3|iii))\b",
     re.IGNORECASE,
 )
 
@@ -284,6 +323,7 @@ KEYWORD_WEIGHTS = {
     "spark": 3, "rbac": 3, "authorization": 3, "concurrency": 3,
     "multithreading": 3, "thread safety": 3, "microservices": 3,
     "high throughput": 3, "high-throughput": 3, "batch processing": 3,
+    "data pipeline": 3, "ai platform": 3, "agentic": 3,
     "spring boot": 2, "kafka": 2, "redis": 2, "mysql": 2,
     "postgresql": 2, "postgres": 2, "pgvector": 2, "elasticsearch": 2,
     "hdfs": 2, "cqrs": 2, "event-driven": 2, "event driven": 2,
@@ -364,12 +404,12 @@ COMMON_UNVERIFIED_TERMS = {
 
 DEFAULT_HEADLINE = "Backend Engineer"
 DEFAULT_SUMMARY = (
-    "Lead Backend Engineer with 4+ years of experience designing, building, and operating "
+    "Backend Engineer with 4+ years of experience designing, building, and operating "
     "production-grade distributed systems, backend platform services, and enterprise authorization "
     "frameworks. Proven track record of scaling mission-critical platforms for 10M+ users, "
     "monitoring performance and diagnostic metrics, and executing zero-downtime migrations. "
-    "Hands-on backend experience utilizing Java and Spring Boot, complemented by exposure to "
-    "AI/LLM agent frameworks and RAG vector search integration."
+    "Hands-on backend experience utilizing Java and SQL, complemented by exposure to Spring Boot, "
+    "Kafka, AI/LLM agent frameworks, and RAG vector search integration."
 )
 DEFAULT_SKILL_LINES = [
     "Programming Languages: Java, SQL",
@@ -401,22 +441,23 @@ class TailoredContent(BaseModel):
 
 
 TAILOR_SYSTEM_PROMPT = """
-You are a strict, zero-hallucination ATS resume tailoring engine for Arvind B S (Lead - Engineering at Zoho).
+You are a strict, zero-hallucination ATS resume tailoring engine for Arvind B S (Backend Engineer with 4+ years of experience at Zoho).
 Given a Job Description (JD), verified scratchpad (`master_bullets.md`), `MUST_INCLUDE_CORE` keywords, `MUST_INCLUDE_EXPOSURE` keywords, and `FORBIDDEN_TERMS`, tailor the resume fields.
 
 NON-NEGOTIABLE RULES:
 1. NEVER use any term in `FORBIDDEN_TERMS` anywhere in your output.
 2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or alter/omit verified Zoho contributions from `master_bullets.md`.
-3. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills across these 5 exact categories:
+3. POSITIONING: Always position Arvind as a hands-on IC ("Backend Engineer", or "Senior Backend Engineer" if the target role is Senior) in `headline` and `summary`. NEVER use the word "Lead" in `headline` or `summary` (his Zoho "Lead - Engineering" promotion already appears in Work Experience).
+4. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills across these 5 exact categories:
    - Programming Languages: Java, SQL
    - Frameworks & Platforms: Apache Spark, Apache Tomcat, Protocol Buffers
    - Databases & Storage: MySQL, HDFS (ORC & MapFile)
    - Architecture & Patterns: Distributed Systems, Backend Platform Development, Idempotent API Design, Event-Driven Architecture, DSL Design, RBAC, Multi-tenant Architecture, CQRS, Hexagonal Architecture
    - Tools & Testing: Git, Maven, Ant, TestNG, JEXL
    Do NOT add Java version numbers (like Java 11/17/21).
-4. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first.
-5. PRESERVE ALL 7 Zoho experience pillars from `master_bullets.md` (Centralized RBAC/Hexagonal/CQRS, IPL/YAML/JEXL policy engine, Groups 10M+ users/100+ bugs/dynamic rule-based membership/mid-population joins, UnifiedGroups 100+ REST APIs/15M calls/zero-downtime, MySQL transactional wrapper/Redis & audit rollbacks, HDFS/ORC/100M+ daily events/Spark query engine, On-call Incident Response & Diagnostics). Reorder them so the most JD-relevant pillars come first, and lightly align phrasing to the JD without dropping any metric or technical detail.
-6. Return 5 categorized `skill_lines`, all 7 `exposure_items`, and all 7 concise `experience_bullets` (`Bold Lead-In: impact statement`) that fit cleanly on 1 single A4 page.
+5. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first. NEVER describe `exposure_items` (e.g., Spring Boot, Kafka, Redis, Docker, PostgreSQL, RAG, LangChain4j) as "hands-on" or "production" expertise in `summary`—only frame them as "exposure to".
+6. PRESERVE ALL 7 Zoho experience pillars from `master_bullets.md` (Centralized RBAC/Hexagonal/CQRS, IPL/YAML/JEXL policy engine, Groups 10M+ users/100+ bugs/dynamic rule-based membership/mid-population joins, UnifiedGroups 100+ REST APIs/15M calls/zero-downtime, MySQL transactional wrapper/Redis & audit rollbacks, HDFS/ORC/100M+ daily events/Spark query engine, On-call Incident Response & Diagnostics). Reorder them so the most JD-relevant pillars come first, and lightly align phrasing to the JD without dropping any metric or technical detail.
+7. Return 5 categorized `skill_lines`, all 7 `exposure_items`, and all 7 concise `experience_bullets` (`Bold Lead-In: impact statement`) that fit cleanly on 1 single A4 page.
 """
 
 
@@ -520,7 +561,7 @@ def check_experience_fit(title: str, desc: str, exp_field: str = ""):
             for t in [
                 "sde-2", "sde 2", "sde-3", "sde 3", "swe ii", "swe iii",
                 "software engineer 2", "software engineer ii", "software engineer 3",
-                "senior", "staff", "lead", "backend", "software engineer"
+                "senior", "staff", "lead", "backend", "software engineer", "ai platform"
             ]
         ):
             return True, "Unspecified (Senior/Backend)"
@@ -557,8 +598,6 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
         if score < 6:
             return None
     else:
-        # Title-only LinkedIn rows from approved product companies: allow generic SWE-2/Senior/Staff/Backend titles
-        # so enrich_linkedin_jobs() can fetch the full JD and re-verify it properly.
         if score < 3 and not TITLE_ONLY_SWE_RE.search(title):
             return None
         if not matched:
@@ -716,6 +755,56 @@ def fetch_smartrecruiters(company: str, slug: str, cutoff: datetime) -> list[dic
     return hits
 
 
+def fetch_workday(company: str, tenant: str, wd_cluster: str, site: str) -> list[dict]:
+    hits = []
+    base = f"https://{tenant}.{wd_cluster}.myworkdayjobs.com"
+    api_url = f"{base}/wday/cxs/{tenant}/{site}/jobs"
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+    }
+    seen_paths = set()
+    try:
+        sess = requests.Session()
+        for q in ("Java", "Backend", "AI Platform"):
+            payload = {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": q}
+            resp = sess.post(api_url, json=payload, headers=headers, timeout=10)
+            if resp.status_code != 200:
+                continue
+            for job in resp.json().get("jobPostings", []):
+                ext_path = job.get("externalPath", "")
+                if not ext_path or ext_path in seen_paths:
+                    continue
+                loc = job.get("locationsText", "") or ""
+                if not is_target_location(loc):
+                    continue
+                posted = (job.get("postedOn") or "").lower()
+                if "30+" in posted or "month" in posted:
+                    continue
+                seen_paths.add(ext_path)
+
+                title = job.get("title", "")
+                job_url = f"{base}/{site}{ext_path}"
+                detail_url = f"{base}/wday/cxs/{tenant}/{site}{ext_path}"
+                desc = ""
+                try:
+                    dresp = sess.get(detail_url, headers=headers, timeout=10)
+                    if dresp.status_code == 200:
+                        info = dresp.json().get("jobPostingInfo") or {}
+                        desc = strip_html(info.get("jobDescription", ""))
+                        job_url = info.get("externalUrl") or job_url
+                except Exception:
+                    pass
+
+                scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+                if scored:
+                    hits.append(scored)
+    except Exception:
+        pass
+    return hits
+
+
 def fetch_all_direct_careers() -> list[dict]:
     cutoff = datetime.now(timezone.utc) - timedelta(hours=DIRECT_CAREER_MAX_AGE_HOURS)
     results = []
@@ -729,6 +818,8 @@ def fetch_all_direct_careers() -> list[dict]:
             futures.append(pool.submit(fetch_ashby, comp, slug, cutoff))
         for comp, slug in SMARTRECRUITERS_BOARDS.items():
             futures.append(pool.submit(fetch_smartrecruiters, comp, slug, cutoff))
+        for comp, (tenant, wd_cluster, site) in WORKDAY_BOARDS.items():
+            futures.append(pool.submit(fetch_workday, comp, tenant, wd_cluster, site))
 
         for fut in as_completed(futures):
             results.extend(fut.result())
@@ -909,7 +1000,7 @@ def enforce_verified_content(
     matched_exposure: list[str],
     forbidden_terms: list[str],
 ) -> tuple[str, str, list[str], list[str], list[str]]:
-    """Audits LLM output against verified skills, preserves all 7 Zoho bullets, and strips hallucinations."""
+    """Audits LLM output against verified skills, preserves all 7 Zoho bullets, and strips Lead/hallucinations."""
     if tailored is None:
         headline = DEFAULT_HEADLINE
         summary = DEFAULT_SUMMARY
@@ -922,6 +1013,20 @@ def enforce_verified_content(
         raw_skill_lines = tailored.skill_lines or list(DEFAULT_SKILL_LINES)
         raw_exposure = tailored.exposure_items or list(DEFAULT_EXPOSURE)
         bullets = tailored.experience_bullets or list(DEFAULT_BULLETS)
+
+    # Strip "Lead" branding from headline/summary if the LLM slips it in
+    headline = re.sub(
+        r"\bLead\s+(?:-\s*)?(?:Engineering\s+at\s+Zoho\s*[|\-—]?\s*)?",
+        "",
+        headline,
+        flags=re.IGNORECASE,
+    ).strip(" |-—") or DEFAULT_HEADLINE
+    summary = re.sub(
+        r"\bLead\s+(Backend|Software|Platform|Engineering)",
+        r"\1",
+        summary,
+        flags=re.IGNORECASE,
+    )
 
     # Guardrail: if the LLM dropped any of the 7 pillars, fall back to the full 7 verified bullets
     if len(bullets) < 7:
