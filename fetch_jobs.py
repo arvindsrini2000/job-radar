@@ -280,6 +280,7 @@ SKIP_TITLE_TERMS = [
     "staff", "senior staff", "principal", "distinguished", "fellow",
     "architect", "director", "vp ", "vice president", "head of",
     "engineering manager", "tech lead", "team lead", "lead engineer",
+    "lead software engineer", "lead developer",
     "sde-4", "sde 4", "sde iv", "swe iv", "swe 4", "mts 3", "mts iii",
     "smts", "lmts", "pmts",
     # Non-backend / wrong stack
@@ -344,9 +345,9 @@ COMPILED_PATTERNS = {
     for kw, weight in KEYWORD_WEIGHTS.items()
 }
 
-# Strip common non-requirement phrases like "20+ years in business"
+# Strip common non-requirement phrases like "20+ years in business" or "10 years ago"
 NOISE_YOE_RE = re.compile(
-    r"\b\d{1,2}\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:history|experience in business|in the industry|serving|operating|strong track record)\b",
+    r"\b\d{1,2}\s*\+?\s*(?:years?|yrs?)\s+(?:ago\b|(?:of\s+)?(?:history|experience in business|in the industry|serving|operating|strong track record)\b)",
     re.IGNORECASE,
 )
 
@@ -363,6 +364,12 @@ SINGLE_EXP_RE = re.compile(
     r"|(\d{1,2})\s*\+\s*(?:years?|yrs?)"
     r"|(\d{1,2})\s*(?:years?|yrs?)\s+(?:of\s+)?(?:professional|software|backend|relevant|hands-on|industry)?\s*(?:experience|exp)"
     r")\b",
+    re.IGNORECASE,
+)
+
+# Catch phrasings like "8 years building", "7 years designing", "10 years leading"
+LOOSE_SENIOR_RE = re.compile(
+    r"\b([7-9]|[1-2]\d)\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
 
@@ -569,8 +576,9 @@ def check_experience_fit(title: str, desc: str, exp_field: str = "") -> tuple[bo
         elif 3 <= val <= 6:
             exact_matches.append(f"{val}+ yrs")
 
-    # Hard reject if the JD asks for 7+ years anywhere as a primary bar
-    if saw_too_senior:
+    # Hard reject if the JD asks for 7+ years anywhere outside already-evaluated ranges
+    combined_no_ranges = RANGE_EXP_RE.sub(" ", combined)
+    if saw_too_senior or LOOSE_SENIOR_RE.search(combined_no_ranges):
         return False, ""
 
     if exact_matches:
@@ -605,7 +613,8 @@ def score_role(
     skip_yoe_check: bool = False,
 ):
     title_lower = title.lower()
-    if any(skip in title_lower for skip in SKIP_TITLE_TERMS):
+    title_padded = f"{title_lower} "
+    if any(skip in title_padded for skip in SKIP_TITLE_TERMS):
         return None
 
     if "data engineer" in title_lower and "backend" not in title_lower:
@@ -1172,11 +1181,17 @@ def compile_resume_pdf(
         )
         page_count = len(PdfReader(str(out_pdf)).pages)
         if page_count != 1:
-            print(f"Warning: {out_pdf.name} compiled to {page_count} pages; reverting to 1-page master layout.")
+            print(f"Warning: {out_pdf.name} compiled to {page_count} pages.")
             return False
         return True
+    except subprocess.CalledProcessError as e:
+        print(f"Typst compile failed for {out_pdf.name}:\n{e.stderr}")
+        return False
+    except FileNotFoundError:
+        print("CRITICAL: 'typst' binary is not installed in PATH.")
+        return False
     except Exception as e:
-        print(f"Typst compile failed for {out_pdf.name}: {e}")
+        print(f"Typst unexpected error for {out_pdf.name}: {e}")
         return False
 
 
