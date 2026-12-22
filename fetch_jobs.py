@@ -35,7 +35,7 @@ CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
 # 7 days for direct ATS portals (Google Sheet deduplicates already-seen URLs)
 DIRECT_CAREER_MAX_AGE_HOURS = 168
-STRICT_REQUIRE_EXPLICIT_YOE = False
+STRICT_REQUIRE_EXPLICIT_YOE = True
 MAX_LINKEDIN_JD_FETCHES_PER_RUN = 18
 
 # ==============================================================================
@@ -272,9 +272,17 @@ HARD_BLOCK_TERMS = [
 ]
 
 SKIP_TITLE_TERMS = [
+    # Junior / Entry
     "intern", "internship", "fresher", "trainee", "junior", "entry level",
-    "sde-1", "sde 1", "swe i", "director", "vp ", "vice president",
-    "head of", "principal", "distinguished", "architect",
+    "new grad", "graduate engineer", "associate software", "sde-1", "sde 1",
+    "sde i ", "swe-1", "swe 1", "swe i ", "engineer 1", "engineer i ",
+    # Over-senior (7+ yrs typically)
+    "staff", "senior staff", "principal", "distinguished", "fellow",
+    "architect", "director", "vp ", "vice president", "head of",
+    "engineering manager", "tech lead", "team lead", "lead engineer",
+    "sde-4", "sde 4", "sde iv", "swe iv", "swe 4", "mts 3", "mts iii",
+    "smts", "lmts", "pmts",
+    # Non-backend / wrong stack
     "frontend", "front-end", "full stack", "fullstack", "full-stack",
     "react", "angular", "ui/ux", "ios", "android", "flutter",
     "qa", "quality assurance", "sdet", "automation test", "manual test",
@@ -290,22 +298,21 @@ SKIP_TITLE_TERMS = [
     "sales engineer", "presales", "pre-sales", "field engineer",
     "implementation engineer", "deployment engineer", "customer engineer",
     "sap", "salesforce", "servicenow", ".net", "php", "ruby", "japanese",
-    "firmware", "embedded", "hardware", "asic", "fpga"
+    "firmware", "embedded", "hardware", "asic", "fpga",
 ]
 
 TARGET_LOCATIONS = ("bengaluru", "bangalore", "chennai")
 
 SEARCHES = [
-    ("Backend Engineer Java", "Bengaluru"),
-    ("Backend Engineer Java", "Chennai"),
-    ("Senior Software Engineer Backend", "Bengaluru"),
-    ("Senior Software Engineer Backend", "Chennai"),
-    ("Software Engineer 2 Backend", "Bengaluru"),
-    ("Software Engineer Distributed Systems", "Bengaluru"),
-    ("Java Developer Spring Boot", "Bengaluru"),
-    ("Java Developer Spring Boot", "Chennai"),
-    ("AI Platform Engineer", "Bengaluru"),
-    ("Backend AI Engineer", "Bengaluru"),
+    ("SDE 2 Backend Java", "Bengaluru"),
+    ("SDE 2 Backend Java", "Chennai"),
+    ("Software Engineer II Backend", "Bengaluru"),
+    ("Software Engineer II Backend", "Chennai"),
+    ("Senior Software Engineer Backend Java", "Bengaluru"),
+    ("Senior Software Engineer Backend Java", "Chennai"),
+    ("Backend Engineer 3 to 6 years Java", "Bengaluru"),
+    ("Java Spring Boot Microservices", "Bengaluru"),
+    ("AI Platform Engineer Java", "Bengaluru"),
 ]
 
 CORE_BACKEND_RE = re.compile(
@@ -314,7 +321,7 @@ CORE_BACKEND_RE = re.compile(
 )
 
 TITLE_ONLY_SWE_RE = re.compile(
-    r"\b(?:backend|back-end|java|distributed|platform|systems|ai platform|ai engineer|software engineer\s*(?:2|ii|3|iii)?|senior software engineer|staff software engineer|sde[\s-]*(?:2|ii|3|iii))\b",
+    r"\b(?:backend|back-end|java|distributed|platform|systems|ai platform|software engineer\s*(?:2|ii|3|iii)|sde[\s-]*(?:2|ii|3|iii))\b",
     re.IGNORECASE,
 )
 
@@ -337,12 +344,31 @@ COMPILED_PATTERNS = {
     for kw, weight in KEYWORD_WEIGHTS.items()
 }
 
+# Strip common non-requirement phrases like "20+ years in business"
+NOISE_YOE_RE = re.compile(
+    r"\b\d{1,2}\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:history|experience in business|in the industry|serving|operating|strong track record)\b",
+    re.IGNORECASE,
+)
+
+# Matches: "3-5 years", "4 to 6 yrs", "3–6+ years"
 RANGE_EXP_RE = re.compile(
     r"\b(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
-MIN_EXP_RE = re.compile(
-    r"\b(?:(?:minimum|min\.?|at least|experience|exp)\s*[:\-]?\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)|(\d{1,2})\s*\+\s*(?:years?|yrs?))\b",
+
+# Matches: "4+ years", "minimum 5 years", "at least 6 yrs", "5 years of experience"
+SINGLE_EXP_RE = re.compile(
+    r"\b(?:"
+    r"(?:minimum|min\.?|at least|requires?|requiring|with|have)\s+(\d{1,2})\s*\+?\s*(?:years?|yrs?)"
+    r"|(\d{1,2})\s*\+\s*(?:years?|yrs?)"
+    r"|(\d{1,2})\s*(?:years?|yrs?)\s+(?:of\s+)?(?:professional|software|backend|relevant|hands-on|industry)?\s*(?:experience|exp)"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Catch phrasings like "8 years building", "7 years designing", "10 years leading"
+LOOSE_SENIOR_RE = re.compile(
+    r"\b([7-9]|[1-2]\d)\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
 
@@ -449,11 +475,11 @@ NON-NEGOTIABLE RULES:
 2. NEVER invent skills, tools, frameworks, cloud platforms, employers, or alter/omit verified Zoho contributions from `master_bullets.md`.
 3. POSITIONING: Always position Arvind as a hands-on IC ("Backend Engineer", or "Senior Backend Engineer" if the target role is Senior) in `headline` and `summary`. NEVER use the word "Lead" in `headline` or `summary`.
 4. Every skill in `skill_lines` MUST come strictly from Arvind's verified core skills across these 5 exact categories:
-   - Programming Languages: Java, SQL
-   - Frameworks & Platforms: Apache Spark, Apache Tomcat, Protocol Buffers
-   - Databases & Storage: MySQL, HDFS (ORC & MapFile)
-   - Architecture & Patterns: Distributed Systems, Backend Platform Development, Idempotent API Design, Event-Driven Architecture, DSL Design, RBAC, Multi-tenant Architecture, CQRS, Hexagonal Architecture
-   - Tools & Testing: Git, Maven, Ant, TestNG, JEXL
+  - Programming Languages: Java, SQL
+  - Frameworks & Platforms: Apache Spark, Apache Tomcat, Protocol Buffers
+  - Databases & Storage: MySQL, HDFS (ORC & MapFile)
+  - Architecture & Patterns: Distributed Systems, Backend Platform Development, Idempotent API Design, Event-Driven Architecture, DSL Design, RBAC, Multi-tenant Architecture, CQRS, Hexagonal Architecture
+  - Tools & Testing: Git, Maven, Ant, TestNG, JEXL
    Do NOT add Java version numbers (like Java 11/17/21).
 5. Every skill in `exposure_items` MUST come strictly from: Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker. Put `MUST_INCLUDE_EXPOSURE` items first. NEVER describe `exposure_items` (e.g., Spring Boot, Kafka, Redis, Docker, PostgreSQL, RAG, LangChain4j) as "hands-on" or "production" expertise in `summary`—only frame them as "exposure to".
 6. PRESERVE ALL 7 Zoho experience pillars from `master_bullets.md` (Centralized RBAC/Hexagonal/CQRS, IPL/YAML/JEXL policy engine, Groups 10M+ users/100+ bugs/dynamic rule-based membership/mid-population joins, UnifiedGroups 100+ REST APIs/15M calls/zero-downtime, MySQL transactional wrapper/Redis & audit rollbacks, HDFS/ORC/100M+ daily events/Spark query engine, On-call Incident Response & Diagnostics). Reorder them so the most JD-relevant pillars come first, and lightly align phrasing to the JD without dropping any metric or technical detail.
@@ -523,53 +549,67 @@ def is_approved_product_company(company: str) -> bool:
     )
 
 
-def check_experience_fit(title: str, desc: str, exp_field: str = ""):
-    combined = f"{exp_field}\n{title}\n{desc}"
-    target_labels = []
-    saw_junior_only = False
+def check_experience_fit(title: str, desc: str, exp_field: str = "") -> tuple[bool, str]:
+    combined = NOISE_YOE_RE.sub(" ", f"{exp_field}\n{title}\n{desc}")
+    exact_matches = []
+    saw_too_senior = False
+    saw_too_junior = False
 
+    # 1. Explicit ranges (e.g., "3-5 yrs", "4-6 yrs")
     for low_s, high_s in RANGE_EXP_RE.findall(combined):
         low, high = int(low_s), int(high_s)
-        if low >= 7:
-            return False, ""
-        if 3 <= low <= 6 and 4 <= high <= 8:
-            target_labels.append(f"{low}-{high} yrs")
-        elif high <= 3:
-            saw_junior_only = True
+        if low >= 7 or high >= 10:
+            saw_too_senior = True
+        elif high <= 2:
+            saw_too_junior = True
+        elif 3 <= low <= 6 and 3 <= high <= 7:
+            exact_matches.append(f"{low}-{high} yrs")
 
-    for g1, g2 in MIN_EXP_RE.findall(combined):
-        val = int(g1 or g2)
+    # 2. Single-bound requirements (e.g., "4+ years", "at least 5 yrs")
+    for g1, g2, g3 in SINGLE_EXP_RE.findall(combined):
+        val = int(g1 or g2 or g3)
         if val >= 7:
-            return False, ""
-        if 4 <= val <= 6:
-            target_labels.append(f"{val}+ yrs")
-        elif val <= 3:
-            saw_junior_only = True
+            saw_too_senior = True
+        elif val <= 2:
+            saw_too_junior = True
+        elif 3 <= val <= 6:
+            exact_matches.append(f"{val}+ yrs")
 
-    if target_labels:
-        seen = set()
-        unique_labels = [x for x in target_labels if not (x in seen or seen.add(x))]
-        return True, unique_labels[0]
-
-    if saw_junior_only:
+    # Hard reject if the JD asks for 7+ years anywhere
+    if saw_too_senior or LOOSE_SENIOR_RE.search(combined):
         return False, ""
 
+    if exact_matches:
+        seen = set()
+        unique_labels = [x for x in exact_matches if not (x in seen or seen.add(x))]
+        return True, unique_labels[0]
+
+    # Reject if only junior ranges (0-2 yrs) were found
+    if saw_too_junior:
+        return False, ""
+
+    # Fallback when no YoE is written anywhere
     if not STRICT_REQUIRE_EXPLICIT_YOE:
         title_l = title.lower()
-        if any(
-            t in title_l
-            for t in [
-                "sde-2", "sde 2", "sde-3", "sde 3", "swe ii", "swe iii",
-                "software engineer 2", "software engineer ii", "software engineer 3",
-                "senior", "staff", "lead", "backend", "software engineer", "ai platform"
-            ]
+        if re.search(
+            r"\b(?:sde[\s-]*(?:2|ii|3|iii)|swe[\s-]*(?:2|ii|3|iii)|software engineer\s*(?:2|ii|3|iii))\b",
+            title_l,
         ):
-            return True, "Unspecified (Senior/Backend)"
+            return True, "Unspecified (L2/L3)"
 
     return False, ""
 
 
-def score_role(company: str, title: str, loc: str, desc: str, url: str, source: str, exp_field: str = ""):
+def score_role(
+    company: str,
+    title: str,
+    loc: str,
+    desc: str,
+    url: str,
+    source: str,
+    exp_field: str = "",
+    skip_yoe_check: bool = False,
+):
     title_lower = title.lower()
     if any(skip in title_lower for skip in SKIP_TITLE_TERMS):
         return None
@@ -577,11 +617,14 @@ def score_role(company: str, title: str, loc: str, desc: str, url: str, source: 
     if "data engineer" in title_lower and "backend" not in title_lower:
         return None
 
-    exp_ok, exp_label = check_experience_fit(title, desc, exp_field)
-    if not exp_ok:
-        return None
-
     has_desc = bool(desc.strip())
+    if skip_yoe_check and not has_desc:
+        exp_label = "Pending JD"
+    else:
+        exp_ok, exp_label = check_experience_fit(title, desc, exp_field)
+        if not exp_ok:
+            return None
+
     if has_desc and not CORE_BACKEND_RE.search(f"{title}\n{desc}"):
         return None
 
@@ -868,7 +911,11 @@ def fetch_allowlisted_boards() -> list[dict]:
         url = "" if pd.isna(row.get("job_url")) else str(row.get("job_url")).strip()
         site = "" if pd.isna(row.get("site")) else str(row.get("site")).strip().title()
 
-        scored = score_role(company, title, loc, desc, url, site or "Job Board", exp_field)
+        # Defer strict YoE check on LinkedIn hits until full JD is fetched
+        defer_yoe = (site.lower() == "linkedin" and not desc)
+        scored = score_role(
+            company, title, loc, desc, url, site or "Job Board", exp_field, skip_yoe_check=defer_yoe
+        )
         if scored:
             hits.append(scored)
     print(f"Allowlisted job boards matched: {len(hits)}")
@@ -907,13 +954,14 @@ def fetch_linkedin_guest_jd(job_url: str) -> str:
 
 
 def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
-    """Fetches full JDs only for unseen LinkedIn hits and re-validates against core backend & YoE gates."""
+    """Fetches full JDs only for unseen LinkedIn hits and re-validates against strict 3-6 yr & backend gates."""
     enriched = []
     jd_fetches = 0
     for item in jobs:
         if item["source"].lower() == "linkedin" and not item["desc"]:
             if jd_fetches >= MAX_LINKEDIN_JD_FETCHES_PER_RUN:
-                enriched.append(item)
+                if not STRICT_REQUIRE_EXPLICIT_YOE:
+                    enriched.append(item)
                 continue
             print(f"Fetching LinkedIn JD for {item['company']} — {item['title']}...")
             full_desc = fetch_linkedin_guest_jd(item["url"])
@@ -928,13 +976,15 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
                     item["url"],
                     item["source"],
                     item.get("exp_field", ""),
+                    skip_yoe_check=False,
                 )
                 if not re_scored:
                     print(f"Dropped after full LinkedIn JD check: {item['company']} — {item['title']}")
                     continue
                 enriched.append(re_scored)
             else:
-                enriched.append(item)
+                if not STRICT_REQUIRE_EXPLICIT_YOE:
+                    enriched.append(item)
         else:
             enriched.append(item)
     return enriched
@@ -1128,11 +1178,17 @@ def compile_resume_pdf(
         )
         page_count = len(PdfReader(str(out_pdf)).pages)
         if page_count != 1:
-            print(f"Warning: {out_pdf.name} compiled to {page_count} pages; reverting to 1-page master layout.")
+            print(f"Warning: {out_pdf.name} compiled to {page_count} pages.")
             return False
         return True
+    except subprocess.CalledProcessError as e:
+        print(f"Typst compile failed for {out_pdf.name}:\n{e.stderr}")
+        return False
+    except FileNotFoundError:
+        print("CRITICAL: 'typst' binary is not installed in PATH.")
+        return False
     except Exception as e:
-        print(f"Typst compile failed for {out_pdf.name}: {e}")
+        print(f"Typst unexpected error for {out_pdf.name}: {e}")
         return False
 
 
@@ -1332,7 +1388,7 @@ def main():
     new_jobs = enrich_linkedin_jobs(unseen_jobs)
 
     if not new_jobs:
-        send_telegram_message("No new unseen product backend roles (₹25L+ tier, 4–6 yrs) today.")
+        send_telegram_message("No new unseen product backend roles (₹25L+ tier, 3–6 yrs) today.")
         return
 
     gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
