@@ -366,12 +366,6 @@ SINGLE_EXP_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Catch phrasings like "8 years building", "7 years designing", "10 years leading"
-LOOSE_SENIOR_RE = re.compile(
-    r"\b([7-9]|[1-2]\d)\s*\+?\s*(?:years?|yrs?)\b",
-    re.IGNORECASE,
-)
-
 # ==============================================================================
 # 2. VERIFIED SKILL & SYNONYM INVENTORY (Zero-Hallucination Guardrails)
 # ==============================================================================
@@ -575,8 +569,8 @@ def check_experience_fit(title: str, desc: str, exp_field: str = "") -> tuple[bo
         elif 3 <= val <= 6:
             exact_matches.append(f"{val}+ yrs")
 
-    # Hard reject if the JD asks for 7+ years anywhere
-    if saw_too_senior or LOOSE_SENIOR_RE.search(combined):
+    # Hard reject if the JD asks for 7+ years anywhere as a primary bar
+    if saw_too_senior:
         return False, ""
 
     if exact_matches:
@@ -1178,17 +1172,11 @@ def compile_resume_pdf(
         )
         page_count = len(PdfReader(str(out_pdf)).pages)
         if page_count != 1:
-            print(f"Warning: {out_pdf.name} compiled to {page_count} pages.")
+            print(f"Warning: {out_pdf.name} compiled to {page_count} pages; reverting to 1-page master layout.")
             return False
         return True
-    except subprocess.CalledProcessError as e:
-        print(f"Typst compile failed for {out_pdf.name}:\n{e.stderr}")
-        return False
-    except FileNotFoundError:
-        print("CRITICAL: 'typst' binary is not installed in PATH.")
-        return False
     except Exception as e:
-        print(f"Typst unexpected error for {out_pdf.name}: {e}")
+        print(f"Typst compile failed for {out_pdf.name}: {e}")
         return False
 
 
