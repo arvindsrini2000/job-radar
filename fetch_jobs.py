@@ -76,7 +76,8 @@ GREENHOUSE_BOARDS = {
     "Abnormal AI": "abnormal",
     "Cloudflare": "cloudflare",
     "Safe Security": "safesecurity",
-    # DevTools, Cloud & Enterprise SaaS
+    # DevTools, Cloud, AI & Enterprise SaaS
+    "DevRev": "devrev",
     "BrowserStack": "browserstack",
     "Postman": "postman",
     "Harness": "harness",
@@ -148,12 +149,24 @@ LEVER_BOARDS = {
 }
 
 ASHBY_BOARDS = {
+    # High-Conviction Series A–C & AI Startups (India Hubs & India Remote)
+    "AiPrise": "aiprise",
+    "CodeRabbit": "coderabbit",
+    "Certa": "certa",
+    "SpotDraft": "spotdraft",
+    "Bureau": "bureau",
+    "NuPlay (Nurix AI)": "Meraki-Labs",
+    "Bolna AI": "bolna",
+    "Reacher": "reacher",
+    "Secfix": "secfix",
+    "Abnormal AI": "Abnormal.ai",
+    "Composio": "composio",
+    "Sarvam AI": "sarvam",
+    "Ema": "ema",
+    "Harvey": "harvey",
     "Tekion": "Tekion",
     "APEXX Global": "apexx",
-    "Harvey": "harvey",
-    "Ema": "ema",
     "Cerebras": "cerebras",
-    "Sarvam AI": "sarvam",
     "Anyscale": "anyscale",
     "Ramp": "ramp",
     "Deel": "deel",
@@ -209,6 +222,131 @@ WORKDAY_BOARDS = {
     "Intel": ("intel", "wd1", "External"),
 }
 
+# Maps known startups to their stage for the Google Sheet "Company Type" column
+COMPANY_STAGE_MAP = {
+    # Series A / Seed+ High-Conviction Startups
+    "aiprise": "Startup (Series A)",
+    "bolna ai": "Startup (Series A)",
+    "bolna": "Startup (Series A)",
+    "reacher": "Startup (Series A)",
+    "secfix": "Startup (Series A)",
+    "composio": "Startup (Series A)",
+    "nuplay": "Startup (Series A)",
+    "nurix": "Startup (Series A)",
+    "sarvam ai": "Startup (Series A)",
+    "sarvam": "Startup (Series A)",
+    "ema": "Startup (Series A)",
+    "simplismart": "Startup (Series A)",
+    "kula": "Startup (Series A)",
+    "toplyne": "Startup (Series A)",
+    "decentro": "Startup (Series A)",
+    "finbox": "Startup (Series A)",
+    "neysa": "Startup (Series A)",
+    "krutrim": "Startup (Series A)",
+    # Series B Startups
+    "coderabbit": "Startup (Series B)",
+    "certa": "Startup (Series B)",
+    "spotdraft": "Startup (Series B)",
+    "bureau": "Startup (Series B)",
+    "sprinto": "Startup (Series B)",
+    "atomicwork": "Startup (Series B)",
+    "scrut": "Startup (Series B)",
+    "rocketlane": "Startup (Series B)",
+    "superops": "Startup (Series B)",
+    "everstage": "Startup (Series B)",
+    "hyperverge": "Startup (Series B)",
+    "acceldata": "Startup (Series B)",
+    "safe security": "Startup (Series B)",
+    "airbyte": "Startup (Series B)",
+    "qdrant": "Startup (Series B)",
+    "weaviate": "Startup (Series B)",
+    "neon": "Startup (Series B)",
+    "setu": "Startup (Series B)",
+    "apexx": "Startup (Series B)",
+    # Series C+ / Late-Stage Startups
+    "devrev": "Startup (Series C+)",
+    "tekion": "Startup (Series C+)",
+    "harvey": "Startup (Series C+)",
+    "linear": "Startup (Series C+)",
+    "perplexity": "Startup (Series C+)",
+    "vanta": "Startup (Series C+)",
+    "retool": "Startup (Series C+)",
+    "pinecone": "Startup (Series C+)",
+    "supabase": "Startup (Series C+)",
+    "cursor": "Startup (Series C+)",
+    "elevenlabs": "Startup (Series C+)",
+    "crusoe": "Startup (Series C+)",
+    "anyscale": "Startup (Series C+)",
+    "cohere": "Startup (Series C+)",
+    "temporal": "Startup (Series C+)",
+    "clickhouse": "Startup (Series C+)",
+    "yugabyte": "Startup (Series C+)",
+    "cockroach labs": "Startup (Series C+)",
+    "fivetran": "Startup (Series C+)",
+    "starburst": "Startup (Series C+)",
+    "dremio": "Startup (Series C+)",
+    "hasura": "Startup (Series C+)",
+    "juspay": "Startup (Series C+)",
+    "cashfree": "Startup (Series C+)",
+    "slice": "Startup (Series C+)",
+    "smallcase": "Startup (Series C+)",
+    "jupiter": "Startup (Series C+)",
+    "fi money": "Startup (Series C+)",
+    "moengage": "Startup (Series C+)",
+    "clevertap": "Startup (Series C+)",
+    "whatfix": "Startup (Series C+)",
+    "amagi": "Startup (Series C+)",
+    "mindtickle": "Startup (Series C+)",
+    "darwinbox": "Startup (Series C+)",
+    "exotel": "Startup (Series C+)",
+    "leadsquared": "Startup (Series C+)",
+    "contentstack": "Startup (Series C+)",
+    "kissflow": "Startup (Series C+)",
+    "uniphore": "Startup (Series C+)",
+    "sirion": "Startup (Series C+)",
+    "abnormal": "Startup (Series C+)",
+    "wiz": "Startup (Series C+)",
+    "snyk": "Startup (Series C+)",
+    "harness": "Startup (Series C+)",
+    "grafana labs": "Startup (Series C+)",
+    "launchdarkly": "Startup (Series C+)",
+    "6sense": "Startup (Series C+)",
+    "project44": "Startup (Series C+)",
+    "perfios": "Startup (Series C+)",
+    "zeta": "Startup (Series C+)",
+    # Growth / Unicorn Startups
+    "glean": "Startup (Growth)",
+    "rippling": "Startup (Growth)",
+    "ramp": "Startup (Growth)",
+    "deel": "Startup (Growth)",
+    "notion": "Startup (Growth)",
+    "stripe": "Startup (Growth)",
+    "databricks": "Startup (Growth)",
+    "postman": "Startup (Growth)",
+    "browserstack": "Startup (Growth)",
+    "chargebee": "Startup (Growth)",
+    "razorpay": "Startup (Growth)",
+    "phonepe": "Startup (Growth)",
+    "cred": "Startup (Growth)",
+    "groww": "Startup (Growth)",
+    "zerodha": "Startup (Growth)",
+    "zepto": "Startup (Growth)",
+    "meesho": "Startup (Growth)",
+    "swiggy": "Startup (Growth)",
+    "zomato": "Startup (Growth)",
+    "porter": "Startup (Growth)",
+    "rapido": "Startup (Growth)",
+    "urban company": "Startup (Growth)",
+    "lenskart": "Startup (Growth)",
+    "sharechat": "Startup (Growth)",
+    "dream11": "Startup (Growth)",
+    "scale ai": "Startup (Growth)",
+    "anthropic": "Startup (Growth)",
+    "openai": "Startup (Growth)",
+    "cerebras": "Startup (Growth)",
+    "figma": "Startup (Growth)",
+}
+
 APPROVED_PRODUCT_COMPANIES = {
     # Big Tech, Cloud, Hardware & Enterprise Product
     "amazon", "microsoft", "google", "apple", "meta", "netflix", "uber",
@@ -233,7 +371,7 @@ APPROVED_PRODUCT_COMPANIES = {
     "revolut", "billdesk", "juspay", "cashfree", "setu", "smallcase", "slice",
     "jupiter", "fi money", "bharatpe", "paytm", "pine labs", "toast",
     "coinbase", "robinhood", "apexx", "youtrip", "zeta", "perfios", "navis",
-    "wayfair",
+    "wayfair", "finbox", "decentro",
     # Consumer Internet & E-Commerce
     "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
     "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
@@ -241,7 +379,7 @@ APPROVED_PRODUCT_COMPANIES = {
     "lowe's", "lowes", "udaan", "porter", "rapido", "ather energy",
     "urban company", "lenskart", "nykaa", "sharechat", "inmobi", "glance",
     "dailyhunt", "dream11", "games24x7", "skillz",
-    # SaaS, Data, Security & AI
+    # SaaS, Data, Security, AI & Series A–C Startups
     "atlassian", "databricks", "confluent", "rubrik", "cohesity", "nutanix",
     "palo alto networks", "crowdstrike", "zscaler", "okta", "sailpoint",
     "cyberark", "proofpoint", "ping identity", "netskope", "sentinelone",
@@ -257,18 +395,31 @@ APPROVED_PRODUCT_COMPANIES = {
     "cohere", "anthropic", "openai", "scale ai", "guidewire", "athenahealth",
     "optum", "philips", "siemens healthineers", "ge healthcare", "nielsen",
     "acceldata", "exotel", "epsilon", "sabre", "amadeus", "project44",
+    # Added Series A–C Startups
+    "aiprise", "coderabbit", "certa", "spotdraft", "bureau", "nuplay",
+    "nurix", "bolna", "reacher", "secfix", "composio", "devrev", "sarvam",
+    "ema", "harvey", "sprinto", "atomicwork", "scrut", "everstage",
+    "hyperverge", "simplismart", "neysa", "krutrim", "kula", "toplyne",
+    "temporal", "airbyte", "starburst", "dremio", "hasura", "linear",
+    "notion", "perplexity", "retool", "vanta", "pinecone", "weaviate",
+    "qdrant", "neon", "supabase", "cursor", "elevenlabs", "crusoe", "zapier",
+    "ramp", "deel", "anyscale", "cerebras",
 }
 
 HARD_BLOCK_TERMS = [
     "zoho", "staffing", "recruiting", "recruitment", "consultancy",
-    "global solutions", "global services",
+    "consulting", "placement", "manpower", "talent acquisition agency",
+    "global solutions", "global services", "it services", "outsourcing",
     # Service-based, IT outsourcing & consulting firms omitted
-    "tcs", "infosys", "wipro", "cognizant", "accenture", "capgemini", "hcl",
-    "deloitte", "ey", "pwc", "kpmg", "mindtree", "lti", "ltimindtree",
-    "tech mahindra", "genpact", "mphasis", "birlasoft", "happiest minds",
-    "ntt data", "luxoft", "dxc", "csc", "zs associates", "sapient",
-    "publicis sapient", "amdocs", "capco", "impetus", "aon", "thoughtworks",
-    "ibm", "mckinsey", "bcg", "bain",
+    "tcs", "tata consultancy", "infosys", "wipro", "cognizant", "accenture",
+    "capgemini", "hcl", "deloitte", "ey", "ernst & young", "pwc", "kpmg",
+    "mindtree", "lti", "ltimindtree", "tech mahindra", "genpact", "mphasis",
+    "birlasoft", "happiest minds", "ntt data", "luxoft", "dxc", "csc",
+    "zs associates", "sapient", "publicis sapient", "amdocs", "capco",
+    "impetus", "aon", "thoughtworks", "ibm", "mckinsey", "bcg", "bain",
+    "persistent systems", "coforge", "hexaware", "cyient", "zensar",
+    "sonata software", "virtusa", "epam", "globant", "ust global",
+    "nagarro", "emids", "brillio", "fractal", "mu sigma",
 ]
 
 SKIP_TITLE_TERMS = [
@@ -302,7 +453,35 @@ SKIP_TITLE_TERMS = [
     "firmware", "embedded", "hardware", "asic", "fpga",
 ]
 
-TARGET_LOCATIONS = ("bengaluru", "bangalore", "chennai")
+TARGET_CITIES = ("bengaluru", "bangalore", "chennai")
+REMOTE_HINTS = ("remote", "work from home", "wfh", "anywhere", "distributed")
+NON_INDIA_REGION_RE = re.compile(
+    r"\b(?:"
+    r"u\.?s\.?a?\.?|united states|north america|canada|u\.?k\.?|united kingdom|"
+    r"emea|europe|eu|latam|latin america|australia|new zealand|germany|france|"
+    r"spain|poland|brazil|mexico|singapore|japan|ireland|netherlands|"
+    r"san francisco|new york|austin|seattle|london|berlin|toronto|"
+    r"pst|est|cst|pt/et|us-only|us only"
+    r")\b",
+    re.IGNORECASE,
+)
+US_WORK_AUTH_RE = re.compile(
+    r"\b(?:must be (?:located|based) in the u\.?s\.?|united states only|u\.?s\.? work authorization|authorized to work in the united states)\b",
+    re.IGNORECASE,
+)
+
+# Detects funded startups discovered organically on Naukri / Instahyre / Indeed / Glassdoor / LinkedIn
+STARTUP_SERIES_A_RE = re.compile(r"\b(?:series\s*a\b|seed[- ]?(?:stage|funded)\b|y\s*combinator\b|\byc\s*[wsf]\d{2}\b)", re.IGNORECASE)
+STARTUP_SERIES_B_RE = re.compile(r"\bseries\s*b\b", re.IGNORECASE)
+STARTUP_SERIES_C_RE = re.compile(r"\bseries\s*[c-f]\b", re.IGNORECASE)
+STARTUP_VC_SIGNAL_RE = re.compile(
+    r"\b(?:"
+    r"series\s*[a-e]\b|y\s*combinator|\byc\s*[wsf]\d{2}\b|venture[- ]backed|"
+    r"funded startup|fast[- ]growing startup|backed by\s+(?:sequoia|peak\s*xv|accel|lightspeed|"
+    r"matrix|z47|elevation|khosla|general catalyst|nexus|blume|tiger global|bessemer|a16z|andreessen|founders fund)"
+    r")\b",
+    re.IGNORECASE,
+)
 
 SEARCHES = [
     ("SDE 2 Backend Java", "Bengaluru"),
@@ -312,8 +491,20 @@ SEARCHES = [
     ("Senior Software Engineer Backend Java", "Bengaluru"),
     ("Senior Software Engineer Backend Java", "Chennai"),
     ("Backend Engineer 3 to 6 years Java", "Bengaluru"),
-    ("Java Spring Boot Microservices", "Bengaluru"),
-    ("AI Platform Engineer Java", "Bengaluru"),
+    ("Backend Engineer Java Remote", "India"),
+    ("Software Engineer Backend Remote", "India"),
+    ("AI Platform Backend Engineer", "Bengaluru"),
+]
+
+# Instahyre public search configurations (skills + locations)
+INSTAHYRE_QUERIES = [
+    ("Java", "Bangalore"),
+    ("Java", "Chennai"),
+    ("Java", "Work From Home"),
+    ("Backend", "Bangalore"),
+    ("Backend", "Work From Home"),
+    ("Spring Boot", "Bangalore"),
+    ("Distributed Systems", "Bangalore"),
 ]
 
 CORE_BACKEND_RE = re.compile(
@@ -530,24 +721,97 @@ def build_linkedin_search_links(company: str) -> tuple[str, str, str]:
     base = "https://www.linkedin.com/search/results/people/?keywords="
     c = company.strip()
     alum_q = quote(f'"{c}" ("Zoho" OR "Kumaraguru")')
-    recruiter_q = quote(f'"{c}" ("Recruiter" OR "Talent Acquisition") ("Bengaluru" OR "Bangalore" OR "Chennai")')
-    peer_q = quote(f'"{c}" ("Backend" OR "Software Engineer") ("Bengaluru" OR "Bangalore" OR "Chennai")')
+    recruiter_q = quote(f'"{c}" ("Recruiter" OR "Talent Acquisition" OR "Engineering Manager" OR "Founder") ("Bengaluru" OR "Bangalore" OR "Chennai" OR "India")')
+    peer_q = quote(f'"{c}" ("Backend" OR "Software Engineer") ("Bengaluru" OR "Bangalore" OR "Chennai" OR "India")')
     return base + alum_q, base + recruiter_q, base + peer_q
 
 
-def is_target_location(loc: str) -> bool:
-    low = (loc or "").lower()
-    return any(city in low for city in TARGET_LOCATIONS)
+def is_target_location(
+    loc: str,
+    desc: str = "",
+    is_india_board: bool = False,
+    is_remote_flag: bool = False,
+) -> bool:
+    """Matches Bengaluru, Chennai, or India-eligible Remote roles while filtering out US/EU-only remote jobs."""
+    low = (loc or "").lower().strip()
+    desc_low = (desc or "").lower()
+
+    # 1. Always accept Bengaluru / Bangalore / Chennai
+    if any(city in low for city in TARGET_CITIES):
+        return True
+
+    # 2. Evaluate Remote / WFH roles with strict non-India region guards
+    has_remote = is_remote_flag or any(hint in low for hint in REMOTE_HINTS)
+    if not has_remote:
+        # Handle "India" listed on remote-tagged roles or JDs saying "Remote - India"
+        if "india" in low and ("remote" in desc_low[:600] or "work from home" in desc_low[:600]):
+            has_remote = True
+        else:
+            return False
+
+    has_india_in_loc = "india" in low
+    if NON_INDIA_REGION_RE.search(low) and not has_india_in_loc:
+        return False
+
+    if US_WORK_AUTH_RE.search(desc_low) and not has_india_in_loc:
+        return False
+
+    # Accept explicit India-remote, Global/Worldwide remote, or India-specific job boards
+    if has_india_in_loc or is_india_board:
+        return True
+
+    if any(tok in low for tok in ("global", "worldwide", "anywhere")):
+        return True
+
+    # Bare "Remote" on global ATS boards: accept if JD mentions India/IST/global/worldwide
+    if low in ("remote", "remote - global", "remote, global", "distributed", ""):
+        if re.search(r"\b(?:india|ist\b|bengaluru|bangalore|chennai|worldwide|globally|anywhere)\b", desc_low):
+            return True
+
+    return False
+
+
+def is_blocked_company(company: str) -> bool:
+    low = (company or "").lower().strip()
+    return (not low) or any(bad in low for bad in HARD_BLOCK_TERMS)
 
 
 def is_approved_product_company(company: str) -> bool:
     low = (company or "").lower().strip()
-    if not low or any(bad in low for bad in HARD_BLOCK_TERMS):
+    if is_blocked_company(low):
         return False
     return any(
         re.search(rf"\b{re.escape(brand)}\b", low)
         for brand in APPROVED_PRODUCT_COMPANIES
     )
+
+
+def has_funded_startup_signal(desc: str) -> bool:
+    return bool(desc and STARTUP_VC_SIGNAL_RE.search(desc))
+
+
+def classify_company_type(company: str, desc: str = "", source: str = "") -> str:
+    """Classifies each role into a Startup stage or Enterprise / Product for the Sheets 'Company Type' column."""
+    low = (company or "").lower().strip()
+    for brand, label in COMPANY_STAGE_MAP.items():
+        if re.search(rf"\b{re.escape(brand)}\b", low):
+            return label
+
+    # Organic stage detection from JD text (useful for startups discovered on Instahyre/Naukri/Indeed/LinkedIn)
+    if desc:
+        if STARTUP_SERIES_A_RE.search(desc):
+            return "Startup (Series A)"
+        if STARTUP_SERIES_B_RE.search(desc):
+            return "Startup (Series B)"
+        if STARTUP_SERIES_C_RE.search(desc):
+            return "Startup (Series C+)"
+        if STARTUP_VC_SIGNAL_RE.search(desc):
+            return "Startup (Funded)"
+
+    if source.lower() == "instahyre" and not is_approved_product_company(company):
+        return "Startup / Product (Instahyre)"
+
+    return "Enterprise / Product"
 
 
 def check_experience_fit(title: str, desc: str, exp_field: str = "") -> tuple[bool, str]:
@@ -611,6 +875,7 @@ def score_role(
     source: str,
     exp_field: str = "",
     skip_yoe_check: bool = False,
+    min_desc_score: int = 6,
 ):
     title_lower = title.lower()
     title_padded = f"{title_lower} "
@@ -641,7 +906,7 @@ def score_role(
             matched.append(kw.upper() if len(kw) <= 4 else kw.title())
 
     if has_desc:
-        if score < 6:
+        if score < min_desc_score:
             return None
     else:
         if score < 3 and not TITLE_ONLY_SWE_RE.search(title):
@@ -650,11 +915,13 @@ def score_role(
             matched.append("Backend / SWE")
             score = max(score, 3)
 
+    company_type = classify_company_type(company, desc, source)
     seen = set()
     unique_matched = [m for m in matched if not (m in seen or seen.add(m))]
     return {
         "score": score,
         "company": company,
+        "company_type": company_type,
         "title": title,
         "location": loc,
         "exp": exp_label,
@@ -667,7 +934,7 @@ def score_role(
 
 
 # ==============================================================================
-# 4. DIRECT ATS & JOB BOARD FETCHERS + TARGETED LINKEDIN GUEST JD FETCHER
+# 4. DIRECT ATS, INSTAHYRE & JOB BOARD FETCHERS + LINKEDIN GUEST JD FETCHER
 # ==============================================================================
 def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
     hits = []
@@ -678,7 +945,8 @@ def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
             return hits
         for job in resp.json().get("jobs", []):
             loc = (job.get("location") or {}).get("name", "")
-            if not is_target_location(loc):
+            desc = strip_html(job.get("content", ""))
+            if not is_target_location(loc, desc):
                 continue
             updated = job.get("updated_at")
             if updated:
@@ -689,7 +957,7 @@ def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 company,
                 job.get("title", ""),
                 loc,
-                strip_html(job.get("content", "")),
+                desc,
                 job.get("absolute_url", ""),
                 "Direct Career",
             )
@@ -708,19 +976,23 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
         if resp.status_code != 200:
             return hits
         for job in resp.json():
-            loc = (job.get("categories") or {}).get("location", "")
-            if not is_target_location(loc):
+            cats = job.get("categories") or {}
+            loc = cats.get("location", "")
+            workplace = (job.get("workplaceType") or "").lower()
+            desc = strip_html(job.get("descriptionPlain") or job.get("description", ""))
+            if not is_target_location(loc, desc, is_remote_flag=(workplace == "remote")):
                 continue
             created_ms = job.get("createdAt")
             if created_ms:
                 dt = datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc)
                 if dt < cutoff:
                     continue
+            display_loc = f"{loc} (Remote)" if workplace == "remote" and "remote" not in loc.lower() else (loc or "Remote")
             scored = score_role(
                 company,
                 job.get("text", ""),
-                loc,
-                strip_html(job.get("descriptionPlain") or job.get("description", "")),
+                display_loc,
+                desc,
                 job.get("hostedUrl", ""),
                 "Direct Career",
             )
@@ -740,18 +1012,21 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
             return hits
         for job in resp.json().get("jobs", []):
             loc = job.get("location", "")
-            if not is_target_location(loc):
+            is_remote = bool(job.get("isRemote")) or (job.get("workplaceType") or "").lower() == "remote"
+            desc = strip_html(job.get("descriptionPlain") or job.get("descriptionHtml", ""))
+            if not is_target_location(loc, desc, is_remote_flag=is_remote):
                 continue
             pub = job.get("publishedAt")
             if pub:
                 dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
                 if dt < cutoff:
                     continue
+            display_loc = f"{loc} (Remote)" if is_remote and "remote" not in loc.lower() else (loc or "Remote")
             scored = score_role(
                 company,
                 job.get("title", ""),
-                loc,
-                strip_html(job.get("descriptionPlain") or job.get("descriptionHtml", "")),
+                display_loc,
+                desc,
                 job.get("jobUrl", ""),
                 "Direct Career",
             )
@@ -772,7 +1047,8 @@ def fetch_smartrecruiters(company: str, slug: str, cutoff: datetime) -> list[dic
         for job in resp.json().get("content", []):
             loc_obj = job.get("location") or {}
             loc = f"{loc_obj.get('city', '')}, {loc_obj.get('country', '')}".strip(", ")
-            if not is_target_location(loc):
+            is_remote = bool(loc_obj.get("remote"))
+            if not is_target_location(loc, is_remote_flag=is_remote):
                 continue
             released = job.get("releasedDate")
             if released:
@@ -793,7 +1069,8 @@ def fetch_smartrecruiters(company: str, slug: str, cutoff: datetime) -> list[dic
                     strip_html((sections.get(sec) or {}).get("text", ""))
                     for sec in ("companyDescription", "jobDescription", "qualifications", "additionalInformation")
                 )
-            scored = score_role(company, title, loc, desc, job_url, "Direct Career")
+            display_loc = f"{loc} (Remote)" if is_remote and "remote" not in loc.lower() else loc
+            scored = score_role(company, title, display_loc, desc, job_url, "Direct Career")
             if scored:
                 hits.append(scored)
     except Exception:
@@ -873,24 +1150,138 @@ def fetch_all_direct_careers() -> list[dict]:
     return results
 
 
+def fetch_instahyre_jobs() -> list[dict]:
+    """Queries Instahyre's public JSON job search feed for Bengaluru, Chennai, and Remote/WFH startup & product roles."""
+    hits = []
+    seen_urls = set()
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json, text/plain, */*",
+        "Referer": "https://www.instahyre.com/search-jobs/",
+    }
+    api_url = "https://www.instahyre.com/api/v1/job_search"
+
+    for skill, city in INSTAHYRE_QUERIES:
+        try:
+            params = {
+                "skills": skill,
+                "location": city,
+                "job_type": 0,
+                "offset": 0,
+            }
+            resp = requests.get(api_url, params=params, headers=headers, timeout=12)
+            if resp.status_code != 200:
+                print(f"Instahyre HTTP {resp.status_code} for ({skill}, {city})")
+                time.sleep(1.5)
+                continue
+
+            data = resp.json()
+            for obj in data.get("objects") or []:
+                employer = obj.get("employer") or {}
+                company = (
+                    employer.get("company_name")
+                    or employer.get("name")
+                    or obj.get("company_name")
+                    or ""
+                ).strip()
+                if is_blocked_company(company):
+                    continue
+
+                title = (obj.get("title") or obj.get("candidate_title") or "").strip()
+                pub_url = (obj.get("public_url") or "").strip()
+                if pub_url and not pub_url.startswith("http"):
+                    pub_url = f"https://www.instahyre.com{pub_url}"
+                if not pub_url and obj.get("id"):
+                    pub_url = f"https://www.instahyre.com/job-{obj['id']}/"
+                norm_url = normalize_url(pub_url)
+                if not norm_url or norm_url in seen_urls:
+                    continue
+
+                raw_locs = obj.get("locations") or []
+                if isinstance(raw_locs, list):
+                    loc_str = ", ".join(
+                        x.get("name", str(x)) if isinstance(x, dict) else str(x)
+                        for x in raw_locs
+                    )
+                else:
+                    loc_str = str(raw_locs)
+                if not loc_str:
+                    loc_str = "Remote (India)" if city.lower() == "work from home" else city
+
+                wmin = obj.get("workex_min")
+                wmax = obj.get("workex_max")
+                exp_field = ""
+                if wmin is not None and wmax is not None:
+                    exp_field = f"{wmin}-{wmax} years"
+                elif wmin is not None:
+                    exp_field = f"{wmin}+ years"
+
+                raw_kw = obj.get("keywords") or obj.get("skills") or []
+                kw_text = ", ".join(
+                    x.get("name", str(x)) if isinstance(x, dict) else str(x)
+                    for x in raw_kw
+                ) if isinstance(raw_kw, list) else str(raw_kw)
+
+                employer_bio = strip_html(employer.get("description") or employer.get("short_description") or "")
+                job_teaser = strip_html(obj.get("description") or obj.get("short_description") or "")
+                combined_desc = " ".join(part for part in (job_teaser, kw_text, employer_bio) if part).strip()
+
+                if not is_target_location(loc_str, combined_desc, is_india_board=True):
+                    continue
+
+                # Higher bar for unverified startups vs allowlisted/VC-signaled companies
+                approved_or_vc = is_approved_product_company(company) or has_funded_startup_signal(combined_desc)
+                min_score = 6 if approved_or_vc else 7
+
+                scored = score_role(
+                    company,
+                    title,
+                    loc_str,
+                    combined_desc,
+                    norm_url,
+                    "Instahyre",
+                    exp_field=exp_field,
+                    min_desc_score=min_score,
+                )
+                if scored:
+                    seen_urls.add(norm_url)
+                    hits.append(scored)
+        except Exception as e:
+            print(f"Instahyre error for ({skill}, {city}): {e}")
+        time.sleep(1.5)
+
+    print(f"Instahyre matched: {len(hits)}")
+    return hits
+
+
 def fetch_allowlisted_boards() -> list[dict]:
+    """Scrapes Naukri, Indeed India, Glassdoor India, and LinkedIn for approved companies + funded startups."""
     frames = []
     board_configs = [
-        (["naukri"], True),
-        (["linkedin"], False),
+        (["naukri"], True, True),
+        (["indeed"], True, True),
+        (["glassdoor"], True, True),
+        (["linkedin"], False, False),
     ]
-    for sites, get_desc in board_configs:
+    for sites, get_desc, is_india_board in board_configs:
         for term, loc in SEARCHES:
             try:
-                df = scrape_jobs(
-                    site_name=sites,
-                    search_term=term,
-                    location=loc,
-                    results_wanted=35,
-                    hours_old=72,
-                    fetch_description=get_desc,
-                )
+                kwargs = {
+                    "site_name": sites,
+                    "search_term": term,
+                    "location": loc,
+                    "results_wanted": 30,
+                    "hours_old": 72,
+                    "fetch_description": get_desc,
+                }
+                if sites[0] in ("indeed", "glassdoor"):
+                    kwargs["country_indeed"] = "India"
+                df = scrape_jobs(**kwargs)
                 if not df.empty:
+                    df["_is_india_board"] = is_india_board or (loc.lower() == "india")
                     frames.append(df)
             except Exception as e:
                 print(f"Error scraping {sites} '{term}' in {loc}: {e}")
@@ -904,7 +1295,7 @@ def fetch_allowlisted_boards() -> list[dict]:
     hits = []
     for _, row in jobs.iterrows():
         company = "" if pd.isna(row.get("company")) else str(row.get("company")).strip()
-        if not is_approved_product_company(company):
+        if is_blocked_company(company):
             continue
 
         title = "" if pd.isna(row.get("title")) else str(row.get("title")).strip()
@@ -913,15 +1304,37 @@ def fetch_allowlisted_boards() -> list[dict]:
         exp_field = "" if pd.isna(row.get("experience")) else str(row.get("experience")).strip()
         url = "" if pd.isna(row.get("job_url")) else str(row.get("job_url")).strip()
         site = "" if pd.isna(row.get("site")) else str(row.get("site")).strip().title()
+        is_remote_col = bool(row.get("is_remote")) if not pd.isna(row.get("is_remote")) else False
+        is_india_board = bool(row.get("_is_india_board", False))
+
+        if not is_target_location(loc, desc, is_india_board=is_india_board, is_remote_flag=is_remote_col):
+            continue
+
+        approved = is_approved_product_company(company)
+        vc_startup = has_funded_startup_signal(desc)
+
+        # Allow approved product/startup companies OR any organically discovered funded startup
+        if not (approved or vc_startup):
+            continue
+
+        display_loc = f"{loc} (Remote)" if is_remote_col and "remote" not in loc.lower() else (loc or "Remote (India)")
 
         # Defer strict YoE check on LinkedIn hits until full JD is fetched
         defer_yoe = (site.lower() == "linkedin" and not desc)
         scored = score_role(
-            company, title, loc, desc, url, site or "Job Board", exp_field, skip_yoe_check=defer_yoe
+            company,
+            title,
+            display_loc,
+            desc,
+            url,
+            site or "Job Board",
+            exp_field,
+            skip_yoe_check=defer_yoe,
+            min_desc_score=6 if approved else 7,
         )
         if scored:
             hits.append(scored)
-    print(f"Allowlisted job boards matched: {len(hits)}")
+    print(f"Broader job boards matched: {len(hits)}")
     return hits
 
 
@@ -971,6 +1384,9 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
             jd_fetches += 1
             time.sleep(2.5)
             if full_desc:
+                if not is_target_location(item["location"], full_desc, is_india_board=True):
+                    print(f"Dropped after full LinkedIn location check: {item['company']} — {item['title']}")
+                    continue
                 re_scored = score_role(
                     item["company"],
                     item["title"],
@@ -1315,21 +1731,30 @@ def append_jobs_to_sheet(worksheet, jobs: list[dict]) -> str:
     if worksheet is None:
         return " • Sheet skipped"
     try:
+        # Ensure Column K (11) has the "Company Type" header without shifting existing Columns A–J
+        try:
+            k1_val = worksheet.acell("K1").value
+            if not k1_val or not str(k1_val).strip():
+                worksheet.update_acell("K1", "Company Type")
+        except Exception:
+            pass
+
         today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
         rows_to_append = []
         for item in jobs:
             notes = f"[{item['source']}] Exp: {item['exp']} | Score: {item['score']} pts ({', '.join(item['tags'])})"
             rows_to_append.append([
-                today_ist,                    # Date Added
-                item["company"],              # Company
-                item["title"],                # Role Title
-                item["location"],             # Location
-                item["url"],                  # Job Link
-                item.get("pdf_filename", ""), # Resume PDF
-                "",                           # Referrers Pinged
-                "Shortlisted",                # Status
-                today_ist,                    # Last Updated
-                notes,                        # Notes / Next Action
+                today_ist,                                         # Col A (1): Date Added
+                item["company"],                                   # Col B (2): Company
+                item["title"],                                     # Col C (3): Role Title
+                item["location"],                                  # Col D (4): Location
+                item["url"],                                       # Col E (5): Job Link (dedup key)
+                item.get("pdf_filename", ""),                      # Col F (6): Resume PDF
+                "",                                                # Col G (7): Referrers Pinged
+                "Shortlisted",                                     # Col H (8): Status
+                today_ist,                                         # Col I (9): Last Updated
+                notes,                                             # Col J (10): Notes / Next Action
+                item.get("company_type", "Enterprise / Product"),  # Col K (11): Company Type
             ])
         worksheet.append_rows(rows_to_append, value_input_option="USER_ENTERED")
         print(f"Appended {len(rows_to_append)} new rows to Google Sheet.")
@@ -1376,22 +1801,31 @@ def send_telegram_pdf(pdf_path: Path, caption: str):
 
 def main():
     direct_hits = fetch_all_direct_careers()
+    instahyre_hits = fetch_instahyre_jobs()
     board_hits = fetch_allowlisted_boards()
 
     combined = {}
-    for item in direct_hits + board_hits:
+    for item in direct_hits + instahyre_hits + board_hits:
         key = (item["company"].lower(), item["title"].lower())
         if key not in combined or item["source"] == "Direct Career":
             combined[key] = item
 
-    ranked = sorted(combined.values(), key=lambda x: x["score"], reverse=True)[:45]
+    # Sort startups & high-scoring matches near the top, cap at 60 before Sheet deduplication
+    ranked = sorted(
+        combined.values(),
+        key=lambda x: (
+            1 if x.get("company_type", "").startswith("Startup") else 0,
+            x["score"],
+        ),
+        reverse=True,
+    )[:60]
     worksheet, unseen_jobs = filter_unseen_jobs(ranked)
 
     # Enrich unseen LinkedIn jobs with full JDs before final scoring & PDF generation
     new_jobs = enrich_linkedin_jobs(unseen_jobs)
 
     if not new_jobs:
-        send_telegram_message("No new unseen product backend roles (₹25L+ tier, 3–6 yrs) today.")
+        send_telegram_message("No new unseen Startup or Product Backend roles (BLR / Chennai / Remote, 3–6 yrs) today.")
         return
 
     gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -1422,10 +1856,15 @@ def main():
 
     sheet_badge = append_jobs_to_sheet(worksheet, new_jobs)
 
-    # 1. Send the summary digest with 1-click Apply + Alumni/Recruiter/Peer links
-    lines = [f"<b>Daily Product Backend Roles ({len(new_jobs)} new{sheet_badge})</b>\n"]
+    # 1. Send the summary digest with Company Type badges + 1-click Apply & Referral links
+    startup_count = sum(1 for x in new_jobs if x.get("company_type", "").startswith("Startup"))
+    lines = [
+        f"<b>Daily Backend Roles ({len(new_jobs)} new • {startup_count} Startups{sheet_badge})</b>\n"
+    ]
     for item in new_jobs:
         company = html.escape(item["company"])
+        ctype = html.escape(item.get("company_type", "Enterprise / Product"))
+        badge = "🚀" if ctype.startswith("Startup") else "🏢"
         title = html.escape(item["title"])
         loc = html.escape(item["location"])
         exp = html.escape(item["exp"])
@@ -1435,10 +1874,10 @@ def main():
         alum_link, recruiter_link, peer_link = build_linkedin_search_links(item["company"])
 
         lines.append(
-            f"• <b>{company}</b> — {title} ({loc})\n"
+            f"{badge} <b>{company}</b> <i>({ctype})</i> — {title} ({loc})\n"
             f"  <i>[{source}] Exp: {exp} | Match ({item['score']} pts): {tags}</i>\n"
             f"  <a href='{link}'>Apply / View JD</a>\n"
-            f"  Referrals: <a href='{alum_link}'>Alums</a> • <a href='{recruiter_link}'>Recruiters</a> • <a href='{peer_link}'>Peers</a>"
+            f"  Referrals: <a href='{alum_link}'>Alums</a> • <a href='{recruiter_link}'>Recruiters/HMs</a> • <a href='{peer_link}'>Peers</a>"
         )
 
     msg = ""
@@ -1454,13 +1893,14 @@ def main():
     # 2. Send each tailored 1-page PDF attachment right beneath the digest
     for item, pdf_info in generated_pdfs:
         comp = html.escape(item["company"])
+        ctype = html.escape(item.get("company_type", "Enterprise / Product"))
         role = html.escape(item["title"])
         matched_str = html.escape(", ".join(pdf_info["matched_core"] + pdf_info["matched_exposure"]) or "Core Java Backend")
         omitted_str = html.escape(", ".join(pdf_info["forbidden_terms"]) or "None")
         mode_tag = "JD-Tailored" if pdf_info["has_full_jd"] else "Title-Matched Master"
 
         caption = (
-            f"📄 <b>{comp}</b> — {role} <i>[{mode_tag}]</i>\n"
+            f"📄 <b>{comp}</b> <i>({ctype})</i> — {role} <i>[{mode_tag}]</i>\n"
             f"✅ <b>Matched JD Terms:</b> {matched_str}\n"
             f"🚫 <b>Omitted (Unverified):</b> {omitted_str}"
         )
