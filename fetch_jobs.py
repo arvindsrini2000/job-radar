@@ -2256,15 +2256,20 @@ def filter_unseen_jobs(ranked_jobs: list[dict]):
             print("Google Sheets secrets missing.")
             return None, ranked_jobs
 
+        header_row = worksheet.row_values(1)
+        job_link_col = next(
+            (idx for idx, h in enumerate(header_row, start=1) if str(h).strip().lower() == "job link"),
+            5,  # Col E (5): Job Link
+        )
         existing_links = {
             normalize_url(u)
-            for u in worksheet.col_values(5)[1:]
+            for u in worksheet.col_values(job_link_col)[1:]
             if u and u.strip()
         }
         print(f"Google Sheets connected ({len(existing_links)} existing rows in Applications).")
         unseen = [
             item for item in ranked_jobs
-            if item["url"] and item["url"] not in existing_links
+            if item["url"] and normalize_url(item["url"]) not in existing_links
         ]
         return worksheet, unseen
     except Exception as e:
@@ -2272,16 +2277,31 @@ def filter_unseen_jobs(ranked_jobs: list[dict]):
         return None, ranked_jobs
 
 
+SHEET_HEADERS = [
+    "Date Added",
+    "Company",
+    "Role Title",
+    "Location",
+    "Job Link",
+    "Resume PDF",
+    "Status",
+    "Company Type",
+    "Notes / Next Action",
+    "Salary range",
+    "Referrers Pinged",
+    "Last Updated",
+]
+
+
 def append_jobs_to_sheet(worksheet, jobs: list[dict]) -> str:
     if worksheet is None:
         return " • Sheet skipped"
     try:
-        # Ensure Columns K (11) & L (12) have headers without shifting existing Columns A–J
+        # Only initialize headers if Row 1 is completely blank; never overwrite existing headers
         try:
-            for cell_ref, header_label in (("K1", "Company Type"), ("L1", "Approx CTC")):
-                val = worksheet.acell(cell_ref).value
-                if not val or not str(val).strip():
-                    worksheet.update_acell(cell_ref, header_label)
+            existing_headers = worksheet.row_values(1)
+            if not any(str(h).strip() for h in existing_headers):
+                worksheet.append_row(SHEET_HEADERS, value_input_option="USER_ENTERED")
         except Exception:
             pass
 
@@ -2296,12 +2316,12 @@ def append_jobs_to_sheet(worksheet, jobs: list[dict]) -> str:
                 item["location"],                                  # Col D (4): Location
                 item["url"],                                       # Col E (5): Job Link (dedup key)
                 item.get("pdf_filename", ""),                      # Col F (6): Resume PDF
-                "",                                                # Col G (7): Referrers Pinged
-                "Shortlisted",                                     # Col H (8): Status
-                today_ist,                                         # Col I (9): Last Updated
-                notes,                                             # Col J (10): Notes / Next Action
-                item.get("company_type", "Enterprise / Product"),  # Col K (11): Company Type
-                item.get("approx_ctc", "Not listed"),              # Col L (12): Approx CTC
+                "Shortlisted",                                     # Col G (7): Status
+                item.get("company_type", "Enterprise / Product"),  # Col H (8): Company Type
+                notes,                                             # Col I (9): Notes / Next Action
+                item.get("approx_ctc", "Not listed"),              # Col J (10): Salary range
+                "",                                                # Col K (11): Referrers Pinged
+                today_ist,                                         # Col L (12): Last Updated
             ])
         worksheet.append_rows(rows_to_append, value_input_option="USER_ENTERED")
         print(f"Appended {len(rows_to_append)} new rows to Google Sheet.")
