@@ -430,6 +430,111 @@ COMPANY_STAGE_MAP = {
     "figma": "Startup (Growth)",
 }
 
+
+# Approximate India SDE-2 / Mid-Senior (4–5 yrs) TC market benchmarks used ONLY when
+# a posting does not publish explicit compensation in its ATS payload or JD text.
+COMPANY_CTC_MAP = {
+    # Tier-1 Global / High-Comp AI & Infra (4–5 yrs India TC)
+    "databricks": "~₹50L–₹75L [Est.]",
+    "stripe": "~₹50L–₹75L [Est.]",
+    "google": "~₹48L–₹70L [Est.]",
+    "meta": "~₹50L–₹75L [Est.]",
+    "coinbase": "~₹50L–₹70L [Est.]",
+    "confluent": "~₹45L–₹65L [Est.]",
+    "rubrik": "~₹48L–₹70L [Est.]",
+    "cohesity": "~₹42L–₹60L [Est.]",
+    "glean": "~₹50L–₹75L [Est.]",
+    "rippling": "~₹45L–₹68L [Est.]",
+    "uber": "~₹45L–₹65L [Est.]",
+    "linkedin": "~₹45L–₹65L [Est.]",
+    "airbnb": "~₹50L–₹70L [Est.]",
+    "doordash": "~₹45L–₹65L [Est.]",
+    "snowflake": "~₹45L–₹65L [Est.]",
+    "datadog": "~₹42L–₹60L [Est.]",
+    "anthropic": "~₹55L–₹85L [Est.]",
+    "openai": "~₹55L–₹85L [Est.]",
+    "cerebras": "~₹45L–₹65L [Est.]",
+    "tower research": "~₹55L–₹85L [Est.]",
+    "d.e. shaw": "~₹45L–₹65L [Est.]",
+    "de shaw": "~₹45L–₹65L [Est.]",
+    "arcesium": "~₹40L–₹58L [Est.]",
+    # High-Paying Product, Global SaaS & Funded Startups (4–5 yrs India)
+    "atlassian": "~₹42L–₹60L [Est.]",
+    "amazon": "~₹40L–₹58L [Est.]",
+    "microsoft": "~₹38L–₹55L [Est.]",
+    "apple": "~₹40L–₹58L [Est.]",
+    "nvidia": "~₹40L–₹60L [Est.]",
+    "salesforce": "~₹38L–₹55L [Est.]",
+    "servicenow": "~₹35L–₹50L [Est.]",
+    "adobe": "~₹35L–₹52L [Est.]",
+    "intuit": "~₹38L–₹55L [Est.]",
+    "paypal": "~₹32L–₹48L [Est.]",
+    "walmart": "~₹32L–₹48L [Est.]",
+    "flipkart": "~₹35L–₹50L [Est.]",
+    "phonepe": "~₹38L–₹55L [Est.]",
+    "razorpay": "~₹35L–₹50L [Est.]",
+    "cred": "~₹40L–₹58L [Est.]",
+    "groww": "~₹35L–₹50L [Est.]",
+    "zepto": "~₹35L–₹52L [Est.]",
+    "meesho": "~₹35L–₹50L [Est.]",
+    "swiggy": "~₹32L–₹48L [Est.]",
+    "zomato": "~₹35L–₹52L [Est.]",
+    "postman": "~₹38L–₹55L [Est.]",
+    "browserstack": "~₹35L–₹50L [Est.]",
+    "harness": "~₹38L–₹55L [Est.]",
+    "nutanix": "~₹35L–₹50L [Est.]",
+    "zscaler": "~₹35L–₹50L [Est.]",
+    "crowdstrike": "~₹38L–₹55L [Est.]",
+    "okta": "~₹38L–₹55L [Est.]",
+    "cloudflare": "~₹38L–₹55L [Est.]",
+    "mongodb": "~₹38L–₹55L [Est.]",
+    "elastic": "~₹35L–₹50L [Est.]",
+    "cockroach labs": "~₹42L–₹60L [Est.]",
+    "yugabyte": "~₹38L–₹55L [Est.]",
+    "clickhouse": "~₹42L–₹62L [Est.]",
+    "tekion": "~₹35L–₹52L [Est.]",
+    "devrev": "~₹38L–₹55L [Est.]",
+    "sarvam": "~₹35L–₹55L [Est.]",
+    "aiprise": "~₹30L–₹50L [Est.]",
+    "oscilar": "~₹35L–₹48L [Est.]",
+    "coderabbit": "~₹35L–₹55L [Est.]",
+    "atlan": "~₹30L–₹45L [Est.]",
+    "signoz": "~₹30L–₹48L [Est.]",
+    "atomicwork": "~₹32L–₹48L [Est.]",
+    "sprinto": "~₹30L–₹45L [Est.]",
+    "spotdraft": "~₹28L–₹42L [Est.]",
+    "certa": "~₹30L–₹45L [Est.]",
+    "bureau": "~₹28L–₹42L [Est.]",
+    "rocketlane": "~₹28L–₹42L [Est.]",
+    "superops": "~₹26L–₹40L [Est.]",
+    "chargebee": "~₹28L–₹42L [Est.]",
+    "freshworks": "~₹25L–₹38L [Est.]",
+    "juspay": "~₹30L–₹45L [Est.]",
+    "cashfree": "~₹28L–₹42L [Est.]",
+    "zeta": "~₹32L–₹48L [Est.]",
+    "goldman sachs": "~₹32L–₹48L [Est.]",
+    "morgan stanley": "~₹30L–₹45L [Est.]",
+    "jpmorgan": "~₹28L–₹42L [Est.]",
+    "visa": "~₹30L–₹44L [Est.]",
+    "mastercard": "~₹28L–₹42L [Est.]",
+    "cisco": "~₹28L–₹42L [Est.]",
+    "oracle": "~₹30L–₹45L [Est.]",
+    "sap": "~₹26L–₹38L [Est.]",
+    "target": "~₹28L–₹40L [Est.]",
+    "fidelity": "~₹24L–₹36L [Est.]",
+    "moveinsync": "~₹20L–₹34L [Est.]",
+}
+
+STAGE_CTC_FALLBACK = {
+    "Startup (Series A)": "~₹25L–₹45L [Stage Est.]",
+    "Startup (Series B)": "~₹30L–₹50L [Stage Est.]",
+    "Startup (Series B / Unicorn)": "~₹35L–₹55L [Stage Est.]",
+    "Startup (Series C+)": "~₹32L–₹52L [Stage Est.]",
+    "Startup (Growth)": "~₹35L–₹55L [Stage Est.]",
+    "Startup (Funded)": "~₹26L–₹45L [Stage Est.]",
+    "Enterprise / Product": "~₹25L–₹42L [Est.]",
+}
+
 APPROVED_PRODUCT_COMPANIES = {
     # Big Tech, Cloud, Hardware & Enterprise Product
     "amazon", "microsoft", "google", "apple", "meta", "netflix", "uber",
@@ -492,7 +597,7 @@ APPROVED_PRODUCT_COMPANIES = {
     "qdrant", "neon", "supabase", "cursor", "elevenlabs", "crusoe", "zapier",
     "ramp", "deel", "anyscale", "cerebras", "emergence ai", "eudia", "instead",
     "superapp", "karya", "aidash", "observe.ai", "turing", "kore.ai",
-    "yipitdata", "langchain", "cognition", "oodle", "wizcommerce", "gobblecube",
+    "yipitdata", "langchain", "cognition", "oodle", "wizcommerce", "gobblecube", "moveinsync",
 }
 
 HARD_BLOCK_TERMS = [
@@ -652,9 +757,19 @@ SINGLE_EXP_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Catch phrasings like "8 years building", "7 years designing", "10 years leading"
+# Catch phrasings like "6 years building", "7 years designing", "8+ years leading"
 LOOSE_SENIOR_RE = re.compile(
-    r"\b([7-9]|[1-2]\d)\s*\+?\s*(?:years?|yrs?)\b",
+    r"\b([6-9]|[1-2]\d)\s*\+?\s*(?:years?|yrs?)\b",
+    re.IGNORECASE,
+)
+
+# Prose CTC regexes (INR LPA / Lakhs / full INR figures)
+INR_LPA_RANGE_RE = re.compile(
+    r"(?:₹|rs\.?|inr)?\s*(\d{1,2}(?:\.\d)?)\s*(?:l|lac|lacs|lakh|lakhs|lpa)?\s*(?:-|–|—|to)\s*(?:₹|rs\.?|inr)?\s*(\d{1,2}(?:\.\d)?)\s*(?:lpa|lakhs?|lacs?|l\b)",
+    re.IGNORECASE,
+)
+INR_FULL_RANGE_RE = re.compile(
+    r"(?:₹|rs\.?|inr)\s*(\d{1,2},\d{2},\d{3})\s*(?:-|–|—|to)\s*(?:₹|rs\.?|inr)?\s*(\d{1,2},\d{2},\d{3})",
     re.IGNORECASE,
 )
 
@@ -912,34 +1027,141 @@ def classify_company_type(company: str, desc: str = "", source: str = "") -> str
     return "Enterprise / Product"
 
 
+def format_structured_salary(
+    min_val=None,
+    max_val=None,
+    currency: str = "",
+    interval: str = "",
+    raw_summary: str = "",
+) -> str:
+    """Formats structured ATS/JobSpy salary data into a compact readable CTC string."""
+    if raw_summary and raw_summary.strip():
+        clean = re.sub(r"\s+", " ", raw_summary).strip()
+        if len(clean) > 48:
+            clean = clean[:45].rstrip() + "..."
+        return f"{clean} [Posted]"
+
+    try:
+        lo = float(min_val) if min_val is not None and not pd.isna(min_val) else None
+    except Exception:
+        lo = None
+    try:
+        hi = float(max_val) if max_val is not None and not pd.isna(max_val) else None
+    except Exception:
+        hi = None
+
+    if lo is None and hi is None:
+        return ""
+    if (lo is not None and lo <= 0) and (hi is not None and hi <= 0):
+        return ""
+
+    iv = (interval or "").lower()
+    if "month" in iv:
+        lo = lo * 12 if lo is not None else None
+        hi = hi * 12 if hi is not None else None
+    elif "hour" in iv or "week" in iv or "day" in iv:
+        return ""
+
+    curr = (currency or "INR").upper().strip()
+    if curr in ("INR", "₹", "RS", ""):
+        def to_lpa(v: float) -> str:
+            lpa = v / 100000.0 if v >= 100000 else v
+            return f"₹{lpa:.0f}L" if abs(lpa - round(lpa)) < 0.05 else f"₹{lpa:.1f}L"
+
+        vals = [v for v in (lo, hi) if v is not None]
+        lpa_vals = [v / 100000.0 if v >= 100000 else v for v in vals]
+        if any(x < 5 or x > 200 for x in lpa_vals):
+            return ""
+        if lo is not None and hi is not None and hi > lo:
+            return f"{to_lpa(lo)}–{to_lpa(hi)} [Posted]"
+        return f"{to_lpa(lo or hi)} [Posted]"
+
+    if curr in ("USD", "$"):
+        def to_k(v: float) -> str:
+            k = v / 1000.0 if v >= 1000 else v
+            return f"${k:.0f}k"
+
+        vals = [v for v in (lo, hi) if v is not None]
+        if any(v < 20000 or v > 600000 for v in vals):
+            return ""
+        if lo is not None and hi is not None and hi > lo:
+            return f"{to_k(lo)}–{to_k(hi)} [Posted]"
+        return f"{to_k(lo or hi)} [Posted]"
+
+    return ""
+
+
+def extract_ctc_from_text(text: str) -> str:
+    """Extracts explicit INR salary ranges written inside JD prose."""
+    if not text:
+        return ""
+    m = INR_LPA_RANGE_RE.search(text)
+    if m:
+        lo, hi = float(m.group(1)), float(m.group(2))
+        if 8 <= lo <= 150 and lo <= hi <= 200:
+            lo_s = f"{lo:.0f}" if lo.is_integer() else f"{lo:.1f}"
+            hi_s = f"{hi:.0f}" if hi.is_integer() else f"{hi:.1f}"
+            return f"₹{lo_s}L–₹{hi_s}L [JD]"
+
+    m2 = INR_FULL_RANGE_RE.search(text)
+    if m2:
+        lo = int(m2.group(1).replace(",", "")) / 100000.0
+        hi = int(m2.group(2).replace(",", "")) / 100000.0
+        if 8 <= lo <= 150 and lo <= hi <= 200:
+            return f"₹{lo:.0f}L–₹{hi:.0f}L [JD]"
+    return ""
+
+
+def resolve_approx_ctc(company: str, company_type: str, desc: str = "", posted_ctc: str = "") -> str:
+    """3-tier CTC resolver: [Posted] ATS/board data -> [JD] prose -> [Est.] company/stage benchmark."""
+    if posted_ctc and posted_ctc.strip():
+        return posted_ctc.strip()
+
+    from_jd = extract_ctc_from_text(desc)
+    if from_jd:
+        return from_jd
+
+    low = (company or "").lower().strip()
+    for brand, est in COMPANY_CTC_MAP.items():
+        if re.search(rf"\b{re.escape(brand)}\b", low):
+            return est
+
+    if company_type in STAGE_CTC_FALLBACK:
+        return STAGE_CTC_FALLBACK[company_type]
+
+    return "Not listed"
+
+
 def check_experience_fit(title: str, desc: str, exp_field: str = "") -> tuple[bool, str]:
     combined = NOISE_YOE_RE.sub(" ", f"{exp_field}\n{title}\n{desc}")
     exact_matches = []
     saw_too_senior = False
     saw_too_junior = False
 
-    # 1. Explicit ranges (e.g., "3-5 yrs", "4-6 yrs")
+    # 1. Explicit ranges (e.g., "3-5 yrs", "4-6 yrs", "4-7 yrs") — reject 6+ minimum or 9+ ceiling
     for low_s, high_s in RANGE_EXP_RE.findall(combined):
         low, high = int(low_s), int(high_s)
-        if low >= 7 or high >= 10:
+        if low >= 6 or high >= 9:
             saw_too_senior = True
         elif high <= 2:
             saw_too_junior = True
-        elif 3 <= low <= 6 and 3 <= high <= 7:
+        elif 3 <= low <= 5 and 3 <= high <= 7:
             exact_matches.append(f"{low}-{high} yrs")
 
-    # 2. Single-bound requirements (e.g., "4+ years", "at least 5 yrs")
-    for g1, g2, g3 in SINGLE_EXP_RE.findall(combined):
+    # Strip already-evaluated ranges so "4-7+ years" isn't double-matched as "7+ years"
+    combined_no_ranges = RANGE_EXP_RE.sub(" ", combined)
+
+    # 2. Single-bound requirements (e.g., "4+ years", "at least 5 yrs") — reject 6+ years
+    for g1, g2, g3 in SINGLE_EXP_RE.findall(combined_no_ranges):
         val = int(g1 or g2 or g3)
-        if val >= 7:
+        if val >= 6:
             saw_too_senior = True
         elif val <= 2:
             saw_too_junior = True
-        elif 3 <= val <= 6:
+        elif 3 <= val <= 5:
             exact_matches.append(f"{val}+ yrs")
 
-    # Hard reject if the JD asks for 7+ years anywhere outside already-evaluated ranges
-    combined_no_ranges = RANGE_EXP_RE.sub(" ", combined)
+    # Hard reject if the JD asks for 6+ years anywhere outside already-evaluated valid ranges
     if saw_too_senior or LOOSE_SENIOR_RE.search(combined_no_ranges):
         return False, ""
 
@@ -974,6 +1196,7 @@ def score_role(
     exp_field: str = "",
     skip_yoe_check: bool = False,
     min_desc_score: int = 6,
+    posted_ctc: str = "",
 ):
     title_lower = title.lower()
     title_padded = f"{title_lower} "
@@ -1014,12 +1237,15 @@ def score_role(
             score = max(score, 3)
 
     company_type = classify_company_type(company, desc, source)
+    approx_ctc = resolve_approx_ctc(company, company_type, desc, posted_ctc)
     seen = set()
     unique_matched = [m for m in matched if not (m in seen or seen.add(m))]
     return {
         "score": score,
         "company": company,
         "company_type": company_type,
+        "approx_ctc": approx_ctc,
+        "posted_ctc": posted_ctc,
         "title": title,
         "location": loc,
         "exp": exp_label,
@@ -1079,7 +1305,17 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
             cats = job.get("categories") or {}
             loc = cats.get("location", "")
             workplace = (job.get("workplaceType") or "").lower()
-            desc = strip_html(job.get("descriptionPlain") or job.get("description", ""))
+            lists_text = " ".join(
+                f"{lst.get('text', '')} {strip_html(lst.get('content', ''))}"
+                for lst in (job.get("lists") or [])
+            )
+            desc = " ".join(
+                part for part in (
+                    strip_html(job.get("descriptionPlain") or job.get("description", "")),
+                    lists_text,
+                    strip_html(job.get("additionalPlain") or job.get("additional", "")),
+                ) if part
+            ).strip()
             if not is_target_location(loc, desc, is_remote_flag=(workplace == "remote"), title=title):
                 continue
             created_ms = job.get("createdAt")
@@ -1087,6 +1323,14 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 dt = datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc)
                 if dt < cutoff:
                     continue
+            sal = job.get("salaryRange") or {}
+            posted_ctc = format_structured_salary(
+                min_val=sal.get("min"),
+                max_val=sal.get("max"),
+                currency=sal.get("currency", ""),
+                interval=sal.get("interval", ""),
+                raw_summary=job.get("salaryDescriptionPlain") or "",
+            )
             display_loc = f"{loc} (Remote)" if workplace == "remote" and "remote" not in loc.lower() else (loc or "Remote")
             scored = score_role(
                 company,
@@ -1095,6 +1339,7 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 desc,
                 job.get("hostedUrl", ""),
                 "Direct Career",
+                posted_ctc=posted_ctc,
             )
             if scored:
                 hits.append(scored)
@@ -1105,7 +1350,7 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
 
 def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
     hits = []
-    url = f"https://api.ashbyhq.com/posting-api/job-board/{slug}"
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true"
     try:
         resp = requests.get(url, timeout=10)
         if resp.status_code != 200:
@@ -1122,6 +1367,10 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
                 if dt < cutoff:
                     continue
+            comp_obj = job.get("compensation") or {}
+            posted_ctc = format_structured_salary(
+                raw_summary=comp_obj.get("compensationTierSummary") or ""
+            )
             display_loc = f"{loc} (Remote)" if is_remote and "remote" not in loc.lower() else (loc or "Remote")
             scored = score_role(
                 company,
@@ -1130,6 +1379,7 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 desc,
                 job.get("jobUrl", ""),
                 "Direct Career",
+                posted_ctc=posted_ctc,
             )
             if scored:
                 hits.append(scored)
@@ -1433,6 +1683,13 @@ def fetch_allowlisted_boards() -> list[dict]:
 
         display_loc = f"{loc} (Remote)" if is_remote_col and "remote" not in loc.lower() else (loc or "Remote (India)")
 
+        posted_ctc = format_structured_salary(
+            min_val=row.get("min_amount"),
+            max_val=row.get("max_amount"),
+            currency="" if pd.isna(row.get("currency")) else str(row.get("currency")),
+            interval="" if pd.isna(row.get("interval")) else str(row.get("interval")),
+        )
+
         # Defer strict YoE check on LinkedIn hits until full JD is fetched
         defer_yoe = (is_linkedin and not desc)
         scored = score_role(
@@ -1445,6 +1702,7 @@ def fetch_allowlisted_boards() -> list[dict]:
             exp_field,
             skip_yoe_check=defer_yoe,
             min_desc_score=min_score,
+            posted_ctc=posted_ctc,
         )
         if scored:
             hits.append(scored)
@@ -1510,6 +1768,7 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
                     item["source"],
                     item.get("exp_field", ""),
                     skip_yoe_check=False,
+                    posted_ctc=item.get("posted_ctc", ""),
                 )
                 if not re_scored:
                     print(f"Dropped after full LinkedIn JD check: {item['company']} — {item['title']}")
@@ -1845,11 +2104,12 @@ def append_jobs_to_sheet(worksheet, jobs: list[dict]) -> str:
     if worksheet is None:
         return " • Sheet skipped"
     try:
-        # Ensure Column K (11) has the "Company Type" header without shifting existing Columns A–J
+        # Ensure Columns K (11) & L (12) have headers without shifting existing Columns A–J
         try:
-            k1_val = worksheet.acell("K1").value
-            if not k1_val or not str(k1_val).strip():
-                worksheet.update_acell("K1", "Company Type")
+            for cell_ref, header_label in (("K1", "Company Type"), ("L1", "Approx CTC")):
+                val = worksheet.acell(cell_ref).value
+                if not val or not str(val).strip():
+                    worksheet.update_acell(cell_ref, header_label)
         except Exception:
             pass
 
@@ -1869,6 +2129,7 @@ def append_jobs_to_sheet(worksheet, jobs: list[dict]) -> str:
                 today_ist,                                         # Col I (9): Last Updated
                 notes,                                             # Col J (10): Notes / Next Action
                 item.get("company_type", "Enterprise / Product"),  # Col K (11): Company Type
+                item.get("approx_ctc", "Not listed"),              # Col L (12): Approx CTC
             ])
         worksheet.append_rows(rows_to_append, value_input_option="USER_ENTERED")
         print(f"Appended {len(rows_to_append)} new rows to Google Sheet.")
@@ -1939,7 +2200,7 @@ def main():
     new_jobs = enrich_linkedin_jobs(unseen_jobs)
 
     if not new_jobs:
-        send_telegram_message("No new unseen Startup or Product Backend roles (BLR / Chennai / Remote, 3–6 yrs) today.")
+        send_telegram_message("No new unseen Startup or Product Backend roles (BLR / Chennai / Remote, 3–5+ yrs) today.")
         return
 
     gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -1987,9 +2248,10 @@ def main():
         link = item["url"]
         alum_link, recruiter_link, peer_link = build_linkedin_search_links(item["company"])
 
+        ctc = html.escape(item.get("approx_ctc", "Not listed"))
         lines.append(
             f"{badge} <b>{company}</b> <i>({ctype})</i> — {title} ({loc})\n"
-            f"  <i>[{source}] Exp: {exp} | Match ({item['score']} pts): {tags}</i>\n"
+            f"  <i>[{source}] Exp: {exp} | CTC: {ctc} | Match ({item['score']} pts): {tags}</i>\n"
             f"  <a href='{link}'>Apply / View JD</a>\n"
             f"  Referrals: <a href='{alum_link}'>Alums</a> • <a href='{recruiter_link}'>Recruiters/HMs</a> • <a href='{peer_link}'>Peers</a>"
         )
