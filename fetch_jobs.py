@@ -63,6 +63,7 @@ GREENHOUSE_BOARDS = {
     "Alation": "alation",
     "Celonis": "celonis",
     "Acceldata": "acceldata",
+    "YipitData": "yipitdata",
     # Security & Identity
     "Okta": "okta",
     "Zscaler": "zscaler",
@@ -76,8 +77,20 @@ GREENHOUSE_BOARDS = {
     "Abnormal AI": "abnormal",
     "Cloudflare": "cloudflare",
     "Safe Security": "safesecurity",
-    # DevTools, Cloud, AI & Enterprise SaaS
+    # High-Growth Series A–C AI, SaaS & DevTools Startups
+    "Atomicwork": "atomicwork",
     "DevRev": "devrev",
+    "Emergence AI": "emergenceai",
+    "Eudia": "eudia",
+    "Instead": "instead",
+    "SuperApp": "superapp",
+    "Karya": "karya",
+    "AiDASH": "aidashinc",
+    "Observe.AI": "observeai",
+    "Turing": "turing",
+    "Kore.ai": "koreaiinc",
+    "Cambridge Mobile Telematics": "cambridgemobiletelematics",
+    "Zeta Global": "zetaglobal",
     "BrowserStack": "browserstack",
     "Postman": "postman",
     "Harness": "harness",
@@ -99,6 +112,9 @@ GREENHOUSE_BOARDS = {
     "Gupshup": "gupshup",
     "project44": "project44",
     # FinTech & Global Consumer Internet
+    "OpenFX": "openfx",
+    "Tide": "tide",
+    "Eltropy": "eltropyinc",
     "Stripe": "stripe",
     "Razorpay": "razorpay",
     "PhonePe": "phonepe",
@@ -118,6 +134,7 @@ GREENHOUSE_BOARDS = {
 }
 
 LEVER_BOARDS = {
+    "Sprinto": "sprinto",
     "Atlassian": "atlassian",
     "Grab": "grab",
     "Gojek": "gojek",
@@ -149,9 +166,28 @@ LEVER_BOARDS = {
 }
 
 ASHBY_BOARDS = {
-    # High-Conviction Series A–C & AI Startups (India Hubs & India Remote)
+    # High-Conviction Series A–C & AI Startups (Bengaluru, Chennai & India Remote)
     "AiPrise": "aiprise",
+    "Oscilar": "oscilar",
+    "Level AI": "level-ai",
+    "SigNoz": "SigNoz",
+    "Atlan": "atlan",
+    "Lyric": "lyric",
     "CodeRabbit": "coderabbit",
+    "Aspora": "aspora",
+    "Lyzr": "lyzr",
+    "Rox": "Rox-Data-Corp",
+    "Granica": "granica",
+    "Broccoli AI": "broccoli",
+    "Smallest AI": "smallest",
+    "Avoca": "avoca",
+    "Coram AI": "coram-ai",
+    "Rezolv AI": "rezolv",
+    "Refold AI": "refoldai",
+    "Outmarket AI": "outmarket",
+    "Playpower Labs": "playpowerlabs",
+    "BJAK": "bjakcareer",
+    "Novo": "novo",
     "Certa": "certa",
     "SpotDraft": "spotdraft",
     "Bureau": "bureau",
@@ -164,6 +200,9 @@ ASHBY_BOARDS = {
     "Sarvam AI": "sarvam",
     "Ema": "ema",
     "Harvey": "harvey",
+    "LangChain": "langchain",
+    "Cognition": "cognition",
+    "Pear VC (Oodle & Portfolio)": "pear-vc",
     "Tekion": "Tekion",
     "APEXX Global": "apexx",
     "Cerebras": "cerebras",
@@ -222,10 +261,13 @@ WORKDAY_BOARDS = {
     "Intel": ("intel", "wd1", "External"),
 }
 
-# Maps known startups to their stage for the Google Sheet "Company Type" column
+# Maps known startups to their current stage for the Google Sheet "Company Type" column
 COMPANY_STAGE_MAP = {
     # Series A / Seed+ High-Conviction Startups
     "aiprise": "Startup (Series A)",
+    "oscilar": "Startup (Series A)",
+    "signoz": "Startup (Series A)",
+    "lyzr": "Startup (Series A)",
     "bolna ai": "Startup (Series A)",
     "bolna": "Startup (Series A)",
     "reacher": "Startup (Series A)",
@@ -233,8 +275,24 @@ COMPANY_STAGE_MAP = {
     "composio": "Startup (Series A)",
     "nuplay": "Startup (Series A)",
     "nurix": "Startup (Series A)",
-    "sarvam ai": "Startup (Series A)",
-    "sarvam": "Startup (Series A)",
+    "smallest ai": "Startup (Series A)",
+    "smallest": "Startup (Series A)",
+    "avoca": "Startup (Series A)",
+    "broccoli ai": "Startup (Series A)",
+    "broccoli": "Startup (Series A)",
+    "rezolv ai": "Startup (Series A)",
+    "rezolv": "Startup (Series A)",
+    "refold ai": "Startup (Series A)",
+    "outmarket ai": "Startup (Series A)",
+    "outmarket": "Startup (Series A)",
+    "playpower labs": "Startup (Series A)",
+    "eudia": "Startup (Series A)",
+    "instead": "Startup (Series A)",
+    "superapp": "Startup (Series A)",
+    "karya": "Startup (Series A)",
+    "openfx": "Startup (Series A)",
+    "pear vc": "Startup (Series A)",
+    "oodle": "Startup (Series A)",
     "ema": "Startup (Series A)",
     "simplismart": "Startup (Series A)",
     "kula": "Startup (Series A)",
@@ -243,15 +301,25 @@ COMPANY_STAGE_MAP = {
     "finbox": "Startup (Series A)",
     "neysa": "Startup (Series A)",
     "krutrim": "Startup (Series A)",
+    "gobblecube": "Startup (Series A)",
+    "sahi": "Startup (Series A)",
+    "wizcommerce": "Startup (Series A)",
     # Series B Startups
+    "sarvam ai": "Startup (Series B / Unicorn)",
+    "sarvam": "Startup (Series B / Unicorn)",
     "coderabbit": "Startup (Series B)",
+    "aspora": "Startup (Series B)",
+    "rox": "Startup (Series B)",
+    "granica": "Startup (Series B)",
+    "lyric": "Startup (Series B)",
+    "coram ai": "Startup (Series B)",
+    "atomicwork": "Startup (Series B)",
+    "emergence ai": "Startup (Series B)",
     "certa": "Startup (Series B)",
     "spotdraft": "Startup (Series B)",
     "bureau": "Startup (Series B)",
     "sprinto": "Startup (Series B)",
-    "atomicwork": "Startup (Series B)",
     "scrut": "Startup (Series B)",
-    "rocketlane": "Startup (Series B)",
     "superops": "Startup (Series B)",
     "everstage": "Startup (Series B)",
     "hyperverge": "Startup (Series B)",
@@ -263,7 +331,22 @@ COMPANY_STAGE_MAP = {
     "neon": "Startup (Series B)",
     "setu": "Startup (Series B)",
     "apexx": "Startup (Series B)",
+    "eltropy": "Startup (Series B)",
+    "novo": "Startup (Series B)",
+    "zolve": "Startup (Series B)",
     # Series C+ / Late-Stage Startups
+    "rocketlane": "Startup (Series C+)",
+    "atlan": "Startup (Series C+)",
+    "level ai": "Startup (Series C+)",
+    "observe.ai": "Startup (Series C+)",
+    "aidash": "Startup (Series C+)",
+    "kore.ai": "Startup (Series C+)",
+    "turing": "Startup (Series C+)",
+    "tide": "Startup (Series C+)",
+    "bjak": "Startup (Series C+)",
+    "langchain": "Startup (Series C+)",
+    "cognition": "Startup (Series C+)",
+    "yipitdata": "Startup (Series C+)",
     "devrev": "Startup (Series C+)",
     "tekion": "Startup (Series C+)",
     "harvey": "Startup (Series C+)",
@@ -359,7 +442,8 @@ APPROVED_PRODUCT_COMPANIES = {
     "synopsys", "cadence", "mediatek", "texas instruments", "veritas",
     "mathworks", "appdynamics", "workday", "adp", "mcafee", "thomson reuters",
     "s&p global", "snap", "snapchat", "twitter", "x corp", "disney+ hotstar",
-    "hotstar", "media.net", "directi", "bookmyshow",
+    "hotstar", "media.net", "directi", "bookmyshow", "cambridge mobile telematics",
+    "zeta global",
     # FinTech, Banking & Quant
     "paypal", "intuit", "stripe", "phonepe", "razorpay", "cred", "groww",
     "zerodha", "visa", "mastercard", "american express", "goldman sachs",
@@ -371,7 +455,8 @@ APPROVED_PRODUCT_COMPANIES = {
     "revolut", "billdesk", "juspay", "cashfree", "setu", "smallcase", "slice",
     "jupiter", "fi money", "bharatpe", "paytm", "pine labs", "toast",
     "coinbase", "robinhood", "apexx", "youtrip", "zeta", "perfios", "navis",
-    "wayfair", "finbox", "decentro",
+    "wayfair", "finbox", "decentro", "openfx", "tide", "eltropy", "aspora",
+    "bjak", "novo", "zolve", "rezolv", "sahi",
     # Consumer Internet & E-Commerce
     "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
     "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
@@ -395,21 +480,27 @@ APPROVED_PRODUCT_COMPANIES = {
     "cohere", "anthropic", "openai", "scale ai", "guidewire", "athenahealth",
     "optum", "philips", "siemens healthineers", "ge healthcare", "nielsen",
     "acceldata", "exotel", "epsilon", "sabre", "amadeus", "project44",
-    # Added Series A–C Startups
-    "aiprise", "coderabbit", "certa", "spotdraft", "bureau", "nuplay",
-    "nurix", "bolna", "reacher", "secfix", "composio", "devrev", "sarvam",
-    "ema", "harvey", "sprinto", "atomicwork", "scrut", "everstage",
+    # Expanded Verified Series A–C Startups
+    "aiprise", "oscilar", "level ai", "signoz", "atlan", "lyric", "coderabbit",
+    "lyzr", "rox", "granica", "broccoli", "smallest", "avoca", "coram ai",
+    "refold ai", "outmarket", "playpower labs", "certa", "spotdraft", "bureau",
+    "nuplay", "nurix", "bolna", "reacher", "secfix", "composio", "devrev",
+    "sarvam", "ema", "harvey", "sprinto", "atomicwork", "scrut", "everstage",
     "hyperverge", "simplismart", "neysa", "krutrim", "kula", "toplyne",
     "temporal", "airbyte", "starburst", "dremio", "hasura", "linear",
     "notion", "perplexity", "retool", "vanta", "pinecone", "weaviate",
     "qdrant", "neon", "supabase", "cursor", "elevenlabs", "crusoe", "zapier",
-    "ramp", "deel", "anyscale", "cerebras",
+    "ramp", "deel", "anyscale", "cerebras", "emergence ai", "eudia", "instead",
+    "superapp", "karya", "aidash", "observe.ai", "turing", "kore.ai",
+    "yipitdata", "langchain", "cognition", "oodle", "wizcommerce", "gobblecube",
 }
 
 HARD_BLOCK_TERMS = [
     "zoho", "staffing", "recruiting", "recruitment", "consultancy",
     "consulting", "placement", "manpower", "talent acquisition agency",
+    "talent solutions", "hr services", "hiring partner", "headhunters",
     "global solutions", "global services", "it services", "outsourcing",
+    "infotech", "bpo", "kpo",
     # Service-based, IT outsourcing & consulting firms omitted
     "tcs", "tata consultancy", "infosys", "wipro", "cognizant", "accenture",
     "capgemini", "hcl", "deloitte", "ey", "ernst & young", "pwc", "kpmg",
@@ -419,7 +510,9 @@ HARD_BLOCK_TERMS = [
     "impetus", "aon", "thoughtworks", "ibm", "mckinsey", "bcg", "bain",
     "persistent systems", "coforge", "hexaware", "cyient", "zensar",
     "sonata software", "virtusa", "epam", "globant", "ust global",
-    "nagarro", "emids", "brillio", "fractal", "mu sigma",
+    "nagarro", "emids", "brillio", "fractal", "mu sigma", "tata elxsi",
+    "l&t technology", "ltts", "kpit", "quest global", "altran",
+    "sutherland", "teleperformance", "concentrix", "wns", "exl service",
 ]
 
 SKIP_TITLE_TERMS = [
@@ -478,7 +571,8 @@ STARTUP_VC_SIGNAL_RE = re.compile(
     r"\b(?:"
     r"series\s*[a-e]\b|y\s*combinator|\byc\s*[wsf]\d{2}\b|venture[- ]backed|"
     r"funded startup|fast[- ]growing startup|backed by\s+(?:sequoia|peak\s*xv|accel|lightspeed|"
-    r"matrix|z47|elevation|khosla|general catalyst|nexus|blume|tiger global|bessemer|a16z|andreessen|founders fund)"
+    r"matrix|z47|elevation|khosla|general catalyst|nexus|blume|tiger global|bessemer|a16z|"
+    r"andreessen|founders fund|norwest|vertex|3one4|chiratae|stellar|kalaari|insight partners)"
     r")\b",
     re.IGNORECASE,
 )
@@ -731,33 +825,35 @@ def is_target_location(
     desc: str = "",
     is_india_board: bool = False,
     is_remote_flag: bool = False,
+    title: str = "",
 ) -> bool:
     """Matches Bengaluru, Chennai, or India-eligible Remote roles while filtering out US/EU-only remote jobs."""
     low = (loc or "").lower().strip()
+    title_low = (title or "").lower()
     desc_low = (desc or "").lower()
 
-    # 1. Always accept Bengaluru / Bangalore / Chennai
-    if any(city in low for city in TARGET_CITIES):
+    # 1. Always accept Bengaluru / Bangalore / Chennai in location or title
+    if any(city in low for city in TARGET_CITIES) or any(city in title_low for city in TARGET_CITIES):
         return True
 
     # 2. Evaluate Remote / WFH roles with strict non-India region guards
-    has_remote = is_remote_flag or any(hint in low for hint in REMOTE_HINTS)
+    has_remote = is_remote_flag or any(hint in low for hint in REMOTE_HINTS) or ("remote" in title_low)
     if not has_remote:
         # Handle "India" listed on remote-tagged roles or JDs saying "Remote - India"
-        if "india" in low and ("remote" in desc_low[:600] or "work from home" in desc_low[:600]):
+        if ("india" in low or "india" in title_low) and ("remote" in desc_low[:600] or "work from home" in desc_low[:600]):
             has_remote = True
         else:
             return False
 
-    has_india_in_loc = "india" in low
-    if NON_INDIA_REGION_RE.search(low) and not has_india_in_loc:
+    has_india_in_loc_or_title = ("india" in low) or ("india" in title_low)
+    if NON_INDIA_REGION_RE.search(low) and not has_india_in_loc_or_title:
         return False
 
-    if US_WORK_AUTH_RE.search(desc_low) and not has_india_in_loc:
+    if US_WORK_AUTH_RE.search(desc_low) and not has_india_in_loc_or_title:
         return False
 
     # Accept explicit India-remote, Global/Worldwide remote, or India-specific job boards
-    if has_india_in_loc or is_india_board:
+    if has_india_in_loc_or_title or is_india_board:
         return True
 
     if any(tok in low for tok in ("global", "worldwide", "anywhere")):
@@ -797,7 +893,7 @@ def classify_company_type(company: str, desc: str = "", source: str = "") -> str
         if re.search(rf"\b{re.escape(brand)}\b", low):
             return label
 
-    # Organic stage detection from JD text (useful for startups discovered on Instahyre/Naukri/Indeed/LinkedIn)
+    # Organic stage detection from JD text (useful for startups discovered on Instahyre/Naukri/Indeed/Glassdoor)
     if desc:
         if STARTUP_SERIES_A_RE.search(desc):
             return "Startup (Series A)"
@@ -808,8 +904,10 @@ def classify_company_type(company: str, desc: str = "", source: str = "") -> str
         if STARTUP_VC_SIGNAL_RE.search(desc):
             return "Startup (Funded)"
 
-    if source.lower() == "instahyre" and not is_approved_product_company(company):
-        return "Startup / Product (Instahyre)"
+    if not is_approved_product_company(company):
+        if source.lower() == "instahyre":
+            return "Startup / Product (Instahyre)"
+        return f"Startup / Product (Organic - {source})"
 
     return "Enterprise / Product"
 
@@ -944,9 +1042,10 @@ def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
         if resp.status_code != 200:
             return hits
         for job in resp.json().get("jobs", []):
+            title = job.get("title", "")
             loc = (job.get("location") or {}).get("name", "")
             desc = strip_html(job.get("content", ""))
-            if not is_target_location(loc, desc):
+            if not is_target_location(loc, desc, title=title):
                 continue
             updated = job.get("updated_at")
             if updated:
@@ -955,7 +1054,7 @@ def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
                     continue
             scored = score_role(
                 company,
-                job.get("title", ""),
+                title,
                 loc,
                 desc,
                 job.get("absolute_url", ""),
@@ -976,11 +1075,12 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
         if resp.status_code != 200:
             return hits
         for job in resp.json():
+            title = job.get("text", "")
             cats = job.get("categories") or {}
             loc = cats.get("location", "")
             workplace = (job.get("workplaceType") or "").lower()
             desc = strip_html(job.get("descriptionPlain") or job.get("description", ""))
-            if not is_target_location(loc, desc, is_remote_flag=(workplace == "remote")):
+            if not is_target_location(loc, desc, is_remote_flag=(workplace == "remote"), title=title):
                 continue
             created_ms = job.get("createdAt")
             if created_ms:
@@ -990,7 +1090,7 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
             display_loc = f"{loc} (Remote)" if workplace == "remote" and "remote" not in loc.lower() else (loc or "Remote")
             scored = score_role(
                 company,
-                job.get("text", ""),
+                title,
                 display_loc,
                 desc,
                 job.get("hostedUrl", ""),
@@ -1011,10 +1111,11 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
         if resp.status_code != 200:
             return hits
         for job in resp.json().get("jobs", []):
+            title = job.get("title", "")
             loc = job.get("location", "")
             is_remote = bool(job.get("isRemote")) or (job.get("workplaceType") or "").lower() == "remote"
             desc = strip_html(job.get("descriptionPlain") or job.get("descriptionHtml", ""))
-            if not is_target_location(loc, desc, is_remote_flag=is_remote):
+            if not is_target_location(loc, desc, is_remote_flag=is_remote, title=title):
                 continue
             pub = job.get("publishedAt")
             if pub:
@@ -1024,7 +1125,7 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
             display_loc = f"{loc} (Remote)" if is_remote and "remote" not in loc.lower() else (loc or "Remote")
             scored = score_role(
                 company,
-                job.get("title", ""),
+                title,
                 display_loc,
                 desc,
                 job.get("jobUrl", ""),
@@ -1045,10 +1146,11 @@ def fetch_smartrecruiters(company: str, slug: str, cutoff: datetime) -> list[dic
         if resp.status_code != 200:
             return hits
         for job in resp.json().get("content", []):
+            title = job.get("name", "")
             loc_obj = job.get("location") or {}
             loc = f"{loc_obj.get('city', '')}, {loc_obj.get('country', '')}".strip(", ")
             is_remote = bool(loc_obj.get("remote"))
-            if not is_target_location(loc, is_remote_flag=is_remote):
+            if not is_target_location(loc, is_remote_flag=is_remote, title=title):
                 continue
             released = job.get("releasedDate")
             if released:
@@ -1056,7 +1158,6 @@ def fetch_smartrecruiters(company: str, slug: str, cutoff: datetime) -> list[dic
                 if dt < cutoff:
                     continue
             posting_id = job.get("id", "")
-            title = job.get("name", "")
             detail_url = f"https://api.smartrecruiters.com/v1/companies/{slug}/postings/{posting_id}"
             detail_resp = requests.get(detail_url, timeout=10)
             desc = ""
@@ -1099,15 +1200,15 @@ def fetch_workday(company: str, tenant: str, wd_cluster: str, site: str) -> list
                 ext_path = job.get("externalPath", "")
                 if not ext_path or ext_path in seen_paths:
                     continue
+                title = job.get("title", "")
                 loc = job.get("locationsText", "") or ""
-                if not is_target_location(loc):
+                if not is_target_location(loc, title=title):
                     continue
                 posted = (job.get("postedOn") or "").lower()
                 if "30+" in posted or "month" in posted:
                     continue
                 seen_paths.add(ext_path)
 
-                title = job.get("title", "")
                 job_url = f"{base}/{site}{ext_path}"
                 detail_url = f"{base}/wday/cxs/{tenant}/{site}{ext_path}"
                 desc = ""
@@ -1131,7 +1232,7 @@ def fetch_workday(company: str, tenant: str, wd_cluster: str, site: str) -> list
 def fetch_all_direct_careers() -> list[dict]:
     cutoff = datetime.now(timezone.utc) - timedelta(hours=DIRECT_CAREER_MAX_AGE_HOURS)
     results = []
-    with ThreadPoolExecutor(max_workers=16) as pool:
+    with ThreadPoolExecutor(max_workers=18) as pool:
         futures = []
         for comp, slug in GREENHOUSE_BOARDS.items():
             futures.append(pool.submit(fetch_greenhouse, comp, slug, cutoff))
@@ -1229,10 +1330,9 @@ def fetch_instahyre_jobs() -> list[dict]:
                 job_teaser = strip_html(obj.get("description") or obj.get("short_description") or "")
                 combined_desc = " ".join(part for part in (job_teaser, kw_text, employer_bio) if part).strip()
 
-                if not is_target_location(loc_str, combined_desc, is_india_board=True):
+                if not is_target_location(loc_str, combined_desc, is_india_board=True, title=title):
                     continue
 
-                # Higher bar for unverified startups vs allowlisted/VC-signaled companies
                 approved_or_vc = is_approved_product_company(company) or has_funded_startup_signal(combined_desc)
                 min_score = 6 if approved_or_vc else 7
 
@@ -1258,7 +1358,7 @@ def fetch_instahyre_jobs() -> list[dict]:
 
 
 def fetch_allowlisted_boards() -> list[dict]:
-    """Scrapes Naukri, Indeed India, Glassdoor India, and LinkedIn for approved companies + funded startups."""
+    """Scrapes Naukri, Indeed India, Glassdoor India (open organic startup discovery), and LinkedIn (allowlisted)."""
     frames = []
     board_configs = [
         (["naukri"], True, True),
@@ -1288,7 +1388,7 @@ def fetch_allowlisted_boards() -> list[dict]:
             time.sleep(2.0)
 
     if not frames:
-        print("Job boards matched: 0")
+        print("Broader job boards matched: 0")
         return []
 
     jobs = pd.concat(frames, ignore_index=True).drop_duplicates(subset=["job_url"])
@@ -1307,20 +1407,34 @@ def fetch_allowlisted_boards() -> list[dict]:
         is_remote_col = bool(row.get("is_remote")) if not pd.isna(row.get("is_remote")) else False
         is_india_board = bool(row.get("_is_india_board", False))
 
-        if not is_target_location(loc, desc, is_india_board=is_india_board, is_remote_flag=is_remote_col):
+        if not is_target_location(loc, desc, is_india_board=is_india_board, is_remote_flag=is_remote_col, title=title):
             continue
 
         approved = is_approved_product_company(company)
         vc_startup = has_funded_startup_signal(desc)
+        is_linkedin = (site.lower() == "linkedin")
 
-        # Allow approved product/startup companies OR any organically discovered funded startup
-        if not (approved or vc_startup):
-            continue
+        # LinkedIn has no JD upfront, so keep it gated to approved product/startup companies to conserve guest JD quota.
+        # Naukri, Indeed & Glassdoor have full JDs: allow ANY non-blocked startup/company, with a tighter score bar (8 pts)
+        # for unlisted quiet startups so random agency noise stays out.
+        if is_linkedin:
+            if not approved:
+                continue
+            min_score = 6
+        else:
+            if approved:
+                min_score = 6
+            elif vc_startup:
+                min_score = 7
+            else:
+                if not desc.strip():
+                    continue
+                min_score = 8
 
         display_loc = f"{loc} (Remote)" if is_remote_col and "remote" not in loc.lower() else (loc or "Remote (India)")
 
         # Defer strict YoE check on LinkedIn hits until full JD is fetched
-        defer_yoe = (site.lower() == "linkedin" and not desc)
+        defer_yoe = (is_linkedin and not desc)
         scored = score_role(
             company,
             title,
@@ -1330,7 +1444,7 @@ def fetch_allowlisted_boards() -> list[dict]:
             site or "Job Board",
             exp_field,
             skip_yoe_check=defer_yoe,
-            min_desc_score=6 if approved else 7,
+            min_desc_score=min_score,
         )
         if scored:
             hits.append(scored)
@@ -1384,7 +1498,7 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
             jd_fetches += 1
             time.sleep(2.5)
             if full_desc:
-                if not is_target_location(item["location"], full_desc, is_india_board=True):
+                if not is_target_location(item["location"], full_desc, is_india_board=True, title=item["title"]):
                     print(f"Dropped after full LinkedIn location check: {item['company']} — {item['title']}")
                     continue
                 re_scored = score_role(
@@ -1810,7 +1924,7 @@ def main():
         if key not in combined or item["source"] == "Direct Career":
             combined[key] = item
 
-    # Sort startups & high-scoring matches near the top, cap at 60 before Sheet deduplication
+    # Sort startups & high-scoring matches near the top, cap at 65 before Sheet deduplication
     ranked = sorted(
         combined.values(),
         key=lambda x: (
@@ -1818,7 +1932,7 @@ def main():
             x["score"],
         ),
         reverse=True,
-    )[:60]
+    )[:65]
     worksheet, unseen_jobs = filter_unseen_jobs(ranked)
 
     # Enrich unseen LinkedIn jobs with full JDs before final scoring & PDF generation
