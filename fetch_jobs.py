@@ -87,7 +87,6 @@ GREENHOUSE_BOARDS = {
     "Karya": "karya",
     "AiDASH": "aidashinc",
     "Observe.AI": "observeai",
-    "Turing": "turing",
     "Kore.ai": "koreaiinc",
     "Cambridge Mobile Telematics": "cambridgemobiletelematics",
     "Zeta Global": "zetaglobal",
@@ -185,7 +184,6 @@ ASHBY_BOARDS = {
     "Rezolv AI": "rezolv",
     "Refold AI": "refoldai",
     "Outmarket AI": "outmarket",
-    "Playpower Labs": "playpowerlabs",
     "BJAK": "bjakcareer",
     "Novo": "novo",
     "Certa": "certa",
@@ -285,7 +283,6 @@ COMPANY_STAGE_MAP = {
     "refold ai": "Startup (Series A)",
     "outmarket ai": "Startup (Series A)",
     "outmarket": "Startup (Series A)",
-    "playpower labs": "Startup (Series A)",
     "eudia": "Startup (Series A)",
     "instead": "Startup (Series A)",
     "superapp": "Startup (Series A)",
@@ -341,7 +338,6 @@ COMPANY_STAGE_MAP = {
     "observe.ai": "Startup (Series C+)",
     "aidash": "Startup (Series C+)",
     "kore.ai": "Startup (Series C+)",
-    "turing": "Startup (Series C+)",
     "tide": "Startup (Series C+)",
     "bjak": "Startup (Series C+)",
     "langchain": "Startup (Series C+)",
@@ -588,7 +584,7 @@ APPROVED_PRODUCT_COMPANIES = {
     # Expanded Verified Series A–C Startups
     "aiprise", "oscilar", "level ai", "signoz", "atlan", "lyric", "coderabbit",
     "lyzr", "rox", "granica", "broccoli", "smallest", "avoca", "coram ai",
-    "refold ai", "outmarket", "playpower labs", "certa", "spotdraft", "bureau",
+    "refold ai", "outmarket", "certa", "spotdraft", "bureau",
     "nuplay", "nurix", "bolna", "reacher", "secfix", "composio", "devrev",
     "sarvam", "ema", "harvey", "sprinto", "atomicwork", "scrut", "everstage",
     "hyperverge", "simplismart", "neysa", "krutrim", "kula", "toplyne",
@@ -596,7 +592,7 @@ APPROVED_PRODUCT_COMPANIES = {
     "notion", "perplexity", "retool", "vanta", "pinecone", "weaviate",
     "qdrant", "neon", "supabase", "cursor", "elevenlabs", "crusoe", "zapier",
     "ramp", "deel", "anyscale", "cerebras", "emergence ai", "eudia", "instead",
-    "superapp", "karya", "aidash", "observe.ai", "turing", "kore.ai",
+    "superapp", "karya", "aidash", "observe.ai", "kore.ai",
     "yipitdata", "langchain", "cognition", "oodle", "wizcommerce", "gobblecube", "moveinsync",
 }
 
@@ -618,6 +614,37 @@ HARD_BLOCK_TERMS = [
     "nagarro", "emids", "brillio", "fractal", "mu sigma", "tata elxsi",
     "l&t technology", "ltts", "kpit", "quest global", "altran",
     "sutherland", "teleperformance", "concentrix", "wns", "exl service",
+    # Recruitment / staffing / IT services / consulting firms caught in live runs
+    "talent management", "talent partners", "talent hub", "staffing agency",
+    "recruitment agency", "employment services", "workforce solutions",
+    "managed services", "digital transformation", "system integrator",
+    "consulting partner", "spectrum talent", "bounteous", "maxridge",
+    "simpliigence", "xebia", "ness digital", "valtech", "slalom", "endava",
+    "gspann", "mindcurv", "alcor", "qburst", "net solutions", "turing.com",
+    "uplers", "crossover", "toptal", "andela", "collabera", "teksystems",
+    "randstad", "adecco", "manpowergroup", "quess", "teamlease", "kelly services",
+    "michael page", "hays", "robert half", "allegis", "insight global",
+    "harvey nash", "pyramid consulting", "artech", "apidel", "akraya",
+    "kforce", "experis", "modis", "akkodis", "synechron", "citiustech",
+    "harman connected", "cybage", "softura", "trigent", "valuelabs",
+    "yash technologies", "mastek", "saksoft", "niit",
+    # Anonymous recruiter/client listings & partner-name hijacks
+    "confidential", "leading client", "reputed client", "undisclosed",
+    "naukri assist", "multiple clients", "client payroll",
+    "gold partner", "silver partner", "platinum partner", "premier partner",
+    "solutions partner", "cloud partner", "delivery partner",
+    "certified partner", "partner network", "partner solutions",
+    "enterprise services", "shared services",
+    # Additional verified IT services, consulting, ER&D & staffing firms (BLR/Chennai)
+    "atos", "eviden", "cgi", "sopra steria", "hashedin", "neudesic",
+    "altimetrik", "encora", "globallogic", "prodapt", "photon",
+    "aspire systems", "movate", "css corp", "indium", "quantiphi",
+    "htc global", "gavs", "dexian", "disys", "colan infotech",
+    "precision infomatic", "tekplay", "focusr", "r systems", "infobeans",
+    "mresult", "tredence", "tiger analytics", "perficient", "xpheno",
+    "abc consultants", "ciel hr", "acme services", "embarkgcc",
+    "uniq technologies", "genxlead", "eximio", "kryptos", "inspace",
+    "bu soft tech", "playpower labs", "turing",
 ]
 
 SKIP_TITLE_TERMS = [
@@ -648,7 +675,10 @@ SKIP_TITLE_TERMS = [
     "sales engineer", "presales", "pre-sales", "field engineer",
     "implementation engineer", "deployment engineer", "customer engineer",
     "sap", "salesforce", "servicenow", ".net", "php", "ruby", "japanese",
-    "firmware", "embedded", "hardware", "asic", "fpga",
+    "mulesoft", "pega", "aem", "sharepoint", "dynamics 365", "oracle erp",
+    "oracle fusion", "oracle apps", "workday consultant", "workday integration",
+    "consultant", "contract", "contractor", "freelance", "c2h", "part-time",
+    "temporary", "firmware", "embedded", "hardware", "asic", "fpga",
 ]
 
 TARGET_CITIES = ("bengaluru", "bangalore", "chennai")
@@ -667,6 +697,79 @@ US_WORK_AUTH_RE = re.compile(
     r"\b(?:must be (?:located|based) in the u\.?s\.?|united states only|u\.?s\.? work authorization|authorized to work in the united states)\b",
     re.IGNORECASE,
 )
+
+# Blocks IT services, consulting, staffing & recruitment agencies on unlisted Naukri/Indeed/Glassdoor/Instahyre roles
+SERVICE_INDUSTRY_BLOCK_RE = re.compile(
+    r"\b(?:"
+    r"it services|information technology\s*(?:&|and)\s*services|"
+    r"consulting|management consulting|business consulting|"
+    r"recruitment|staffing|executive search|outsourcing|manpower|"
+    r"bpo|kpo|bpm|ites|human resources|hr services|employment services|"
+    r"workforce|managed services|digital marketing agency|agency"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# High-precision agency/contract signals safe to run even when an agency borrows a Big Tech name
+AGENCY_CONTRACT_JD_RE = re.compile(
+    r"\b(?:"
+    r"third[- ]party\s+payroll|"
+    r"on\s+the\s+(?:rolls|payroll)\s+of|"
+    r"contract[- ]to[- ]hire|\bc2h\b|"
+    r"contract\s+basis|\b\d+\s+months?\s+extendable\b|"
+    r"staff\s+augmentation|"
+    r"for\s+our\s+(?:fortune\s+\d+\s+|leading\s+|end\s+)?client\b|"
+    r"for\s+one\s+of\s+our\s+(?:fortune\s+\d+\s+|leading\s+|enterprise\s+|global\s+)?clients?\b|"
+    r"hiring\s+for\s+(?:a|our|one\s+of\s+our)\s+(?:fortune\s+\d+\s+|leading\s+|enterprise\s+|global\s+)?clients?\b|"
+    r"our\s+client\s+is\b|\bclient\s+of\b|"
+    r"client['’]?s?\s+(?:site|location|office|payroll)|"
+    r"at\s+client\s+(?:site|location)|"
+    r"deploy(?:ed)?\s+(?:at|on)\s+client|"
+    r"immediate\s+joiner(?:s)?\s+only|"
+    r"notice\s+period\s*[:\-]?\s*0\s*(?:-|to)\s*(?:7|15)\s*days?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Broader consulting / IT services / ER&D / delivery-center signals for unlisted companies only
+SERVICE_JD_BLOCK_RE = re.compile(
+    r"\b(?:"
+    r"it\s+services\s*(?:&|and)\s*consulting|"
+    r"it\s+consult(?:ing|ancy)|technology\s+consult(?:ing|ancy)|"
+    r"consulting\s+(?:services|firm|partner|company)|"
+    r"digital\s+transformation\s*(?:services?|company|firm|partner)?|"
+    r"(?:digital|software|product|cloud|data)\s+engineering\s+services?|"
+    r"digital\s+product\s+engineering|"
+    r"digital\s+business\s+enablement|"
+    r"software\s+development\s+services?|"
+    r"custom\s+application\s+development|"
+    r"application\s+modernization\s+services?|"
+    r"ai\s+services\s+(?:firm|company)|"
+    r"(?:it|tech|technology|software|digital|ai|data|consulting|engineering|professional|managed|staffing|outsourcing|bpo|ites)\s+services?\s+(?:provider|firm|company)\b|"
+    r"service[- ]based|"
+    r"managed\s+services(?:\s+provider|\s+partner)?|"
+    r"(?:salesforce|sap|oracle|servicenow|workday|aws|azure|gcp)\s+(?:consulting|implementation|delivery|cloud|gold|silver|certified)\s+partner|"
+    r"(?:implementation|delivery|solutions|cloud|gold|silver|platinum)\s+partner|"
+    r"systems?\s+integrat(?:ion|or)|"
+    r"staffing\s+(?:solutions|services|firm|agency|company)|"
+    r"manpower\s+(?:solutions|services|provider)|"
+    r"recruitment\s+(?:agency|firm|partner|solutions)|"
+    r"it\s+outsourcing|dedicated\s+(?:development|engineering)\s+(?:team|center|centre)|provide\s+dedicated\s+developers?|"
+    r"offshore\s+development\s+center|\bodc\b|"
+    r"global\s+delivery\s+center|\bgdc\b|"
+    r"gcc\s+setup"
+    r")\b",
+    re.IGNORECASE,
+)
+
+BAD_JOB_TYPE_RE = re.compile(
+    r"\b(?:contract|contractor|temporary|part[- ]?time|internship|freelance)\b",
+    re.IGNORECASE,
+)
+
+# Extracts YoE ranges embedded inside Naukri URL slugs, e.g. "...-bengaluru-5-to-10-years-221226502979"
+NAUKRI_URL_EXP_RE = re.compile(r"-(\d{1,2})-to-(\d{1,2})-years?-", re.IGNORECASE)
+
 
 # Detects funded startups discovered organically on Naukri / Instahyre / Indeed / Glassdoor / LinkedIn
 STARTUP_SERIES_A_RE = re.compile(r"\b(?:series\s*a\b|seed[- ]?(?:stage|funded)\b|y\s*combinator\b|\byc\s*[wsf]\d{2}\b)", re.IGNORECASE)
@@ -984,7 +1087,51 @@ def is_target_location(
 
 def is_blocked_company(company: str) -> bool:
     low = (company or "").lower().strip()
-    return (not low) or any(bad in low for bad in HARD_BLOCK_TERMS)
+    if not low:
+        return True
+    # Token boundaries prevent short terms like "ey", "hcl", "tcs", "lti", "ibm", "bpo"
+    # from falsely blocking Disney+ Hotstar, Fi Money, Harvey, Honeywell, Morgan Stanley, or Neysa.
+    return any(
+        re.search(rf"(?<![a-z0-9]){re.escape(bad)}(?![a-z0-9])", low)
+        for bad in HARD_BLOCK_TERMS
+    )
+
+
+def is_agency_contract_post(desc: str = "", job_type: str = "") -> bool:
+    """High-precision check safe even on approved brand names (catches C2H/agency/contract posts)."""
+    if job_type and BAD_JOB_TYPE_RE.search(job_type):
+        return True
+    if desc and AGENCY_CONTRACT_JD_RE.search(desc):
+        return True
+    return False
+
+
+def is_service_or_consulting_role(
+    company: str,
+    desc: str = "",
+    industry: str = "",
+    job_type: str = "",
+) -> bool:
+    """Blocks unlisted service, consulting, ER&D, and staffing companies via name, job_type, industry, and JD."""
+    if is_blocked_company(company):
+        return True
+    if is_agency_contract_post(desc, job_type):
+        return True
+    if industry and SERVICE_INDUSTRY_BLOCK_RE.search(industry):
+        return True
+    if desc and SERVICE_JD_BLOCK_RE.search(desc):
+        return True
+    return False
+
+
+def extract_url_exp_hint(url: str) -> str:
+    """Recovers YoE bounds embedded in Naukri URLs like '...-6-to-11-years-...'."""
+    if not url:
+        return ""
+    m = NAUKRI_URL_EXP_RE.search(url)
+    if m:
+        return f"{m.group(1)}-{m.group(2)} years"
+    return ""
 
 
 def is_approved_product_company(company: str) -> bool:
@@ -1021,8 +1168,8 @@ def classify_company_type(company: str, desc: str = "", source: str = "") -> str
 
     if not is_approved_product_company(company):
         if source.lower() == "instahyre":
-            return "Startup / Product (Instahyre)"
-        return f"Startup / Product (Organic - {source})"
+            return "Unverified (Instahyre)"
+        return f"Unverified (Organic - {source})"
 
     return "Enterprise / Product"
 
@@ -1583,7 +1730,12 @@ def fetch_instahyre_jobs() -> list[dict]:
                 if not is_target_location(loc_str, combined_desc, is_india_board=True, title=title):
                     continue
 
-                approved_or_vc = is_approved_product_company(company) or has_funded_startup_signal(combined_desc)
+                approved = is_approved_product_company(company)
+                if is_agency_contract_post(combined_desc):
+                    continue
+                if not approved and is_service_or_consulting_role(company, combined_desc):
+                    continue
+                approved_or_vc = approved or has_funded_startup_signal(combined_desc)
                 min_score = 6 if approved_or_vc else 7
 
                 scored = score_role(
@@ -1651,9 +1803,22 @@ def fetch_allowlisted_boards() -> list[dict]:
         title = "" if pd.isna(row.get("title")) else str(row.get("title")).strip()
         loc = "" if pd.isna(row.get("location")) else str(row.get("location")).strip()
         desc = "" if pd.isna(row.get("description")) else str(row.get("description")).strip()
-        exp_field = "" if pd.isna(row.get("experience")) else str(row.get("experience")).strip()
         url = "" if pd.isna(row.get("job_url")) else str(row.get("job_url")).strip()
         site = "" if pd.isna(row.get("site")) else str(row.get("site")).strip().title()
+        industry = "" if pd.isna(row.get("company_industry")) else str(row.get("company_industry")).strip()
+        job_type = "" if pd.isna(row.get("job_type")) else str(row.get("job_type")).strip()
+
+        # JobSpy stores Naukri YoE in `experience_range` (not `experience`); also parse Naukri URL slugs as backup
+        exp_parts = []
+        for col_name in ("experience_range", "experience"):
+            val = row.get(col_name)
+            if val is not None and not pd.isna(val) and str(val).strip():
+                exp_parts.append(str(val).strip())
+        url_exp = extract_url_exp_hint(url)
+        if url_exp:
+            exp_parts.append(url_exp)
+        exp_field = " | ".join(exp_parts)
+
         is_remote_col = bool(row.get("is_remote")) if not pd.isna(row.get("is_remote")) else False
         is_india_board = bool(row.get("_is_india_board", False))
 
@@ -1664,14 +1829,18 @@ def fetch_allowlisted_boards() -> list[dict]:
         vc_startup = has_funded_startup_signal(desc)
         is_linkedin = (site.lower() == "linkedin")
 
-        # LinkedIn has no JD upfront, so keep it gated to approved product/startup companies to conserve guest JD quota.
-        # Naukri, Indeed & Glassdoor have full JDs: allow ANY non-blocked startup/company, with a tighter score bar (8 pts)
-        # for unlisted quiet startups so random agency noise stays out.
+        # LinkedIn has no JD upfront, so keep it gated to approved product/startup companies.
+        # On Naukri/Indeed/Glassdoor, block any unlisted company tagged as IT Services/Consulting/Staffing
+        # via `company_industry` OR service/staffing phrasing inside the JD body.
+        if is_agency_contract_post(desc, job_type):
+            continue
         if is_linkedin:
             if not approved:
                 continue
             min_score = 6
         else:
+            if not approved and is_service_or_consulting_role(company, desc, industry, job_type):
+                continue
             if approved:
                 min_score = 6
             elif vc_startup:
@@ -1756,6 +1925,9 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
             jd_fetches += 1
             time.sleep(2.5)
             if full_desc:
+                if is_agency_contract_post(full_desc):
+                    print(f"Dropped after LinkedIn agency/contract check: {item['company']} — {item['title']}")
+                    continue
                 if not is_target_location(item["location"], full_desc, is_india_board=True, title=item["title"]):
                     print(f"Dropped after full LinkedIn location check: {item['company']} — {item['title']}")
                     continue
@@ -2185,13 +2357,19 @@ def main():
         if key not in combined or item["source"] == "Direct Career":
             combined[key] = item
 
-    # Sort startups & high-scoring matches near the top, cap at 65 before Sheet deduplication
+    def rank_tier(item: dict) -> int:
+        ctype = item.get("company_type", "")
+        if ctype.startswith("Startup"):
+            return 3  # Verified or VC-signaled startups
+        if ctype == "Enterprise / Product":
+            return 2  # Allowlisted product companies
+        if "Instahyre" in ctype:
+            return 1  # Unverified Instahyre (typically startups/product)
+        return 0      # Unverified organic Naukri/Indeed/Glassdoor
+
     ranked = sorted(
         combined.values(),
-        key=lambda x: (
-            1 if x.get("company_type", "").startswith("Startup") else 0,
-            x["score"],
-        ),
+        key=lambda x: (rank_tier(x), x["score"]),
         reverse=True,
     )[:65]
     worksheet, unseen_jobs = filter_unseen_jobs(ranked)
@@ -2239,7 +2417,7 @@ def main():
     for item in new_jobs:
         company = html.escape(item["company"])
         ctype = html.escape(item.get("company_type", "Enterprise / Product"))
-        badge = "🚀" if ctype.startswith("Startup") else "🏢"
+        badge = "🚀" if ctype.startswith("Startup") else ("🏢" if ctype == "Enterprise / Product" else "🔎")
         title = html.escape(item["title"])
         loc = html.escape(item["location"])
         exp = html.escape(item["exp"])
