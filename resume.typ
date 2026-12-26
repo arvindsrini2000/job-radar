@@ -75,7 +75,7 @@
     #h(10pt)
     #icon-phone #h(2.5pt) (+91) 8825736539
     #h(10pt)
-    #icon-linkedin #h(2.5pt) #link("https://www.linkedin.com/in/arvind-srinivasan-46207a172/")[in/arvind-srinivasan]
+    #icon-linkedin #h(2.5pt) #link("https://www.linkedin.com/in/arvind-srinivasan-46207a172/")[in/arvind-srinivasan-46207a172]
     #h(10pt)
     #icon-pin #h(2.5pt) Chennai (Open to Relocate)
   ]
@@ -119,29 +119,7 @@ Own and evolve mission-critical IAM infrastructure and backend platform services
 // PROJECTS
 // ==============================================================================
 #section-header("Projects")
-
-#grid(
-  columns: (1fr, auto),
-  align: (left, right),
-  [*Enterprise RAG Knowledge Engine (GitHub)*],
-  [_10/2026 - Present_],
-)
-#v(0.5pt)
-- Architected a stateful Retrieval-Augmented Generation (RAG) backend utilizing Java, Spring Boot, and PostgreSQL (pgvector) to transform personal and enterprise notes into a searchable vector knowledge base.
-- Engineered custom Markdown AST parsers for logical document chunking and utilized JSONB metadata isolation for vector similarity search, alongside real-time token streaming via Spring ResponseBodyEmitter.
-- *Tech:* Java, Spring Boot, LangChain4j, RAG, PostgreSQL (pgvector), Docker, Server-Sent Events (SSE), CommonMark
-
-#v(4pt)
-#grid(
-  columns: (1fr, auto),
-  align: (left, right),
-  [*Multi-Agent IAM Orchestration*],
-  [_05/2026 - Present_],
-)
-#v(0.5pt)
-- Developed an experimental multi-agent orchestration framework prototype using LangChain4j and Java to automate enterprise infrastructure tasks through natural language.
-- Integrated LLM-driven execution flows to securely invoke backend APIs for automated session management and group creation workflows.
-- *Tech:* Java, LangChain4j, Zoho IAM APIs
+{{PROJECTS_BLOCK}}
 
 // ==============================================================================
 // EDUCATION
