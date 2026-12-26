@@ -1,8 +1,8 @@
 import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
 
-// Use a Google AI Studio API key (starts with "AIza..."), NOT a Vertex "AQ." key.
-// Restrict it by HTTP referrer in Google AI Studio.
-const GEMINI_API_KEY = "AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g";
+// Paste your Gemini API key from Google AI Studio (works with both AQ. and AIza... keys).
+// Rotate any previously exposed key and restrict by HTTP referrer before deploying.
+const GEMINI_API_KEY = "AQ.Ab8RN6IYWQ80sRGyWRMrPwzb0DeDIMWcVbtCroy4-J320Iw1Pg";
 const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
 const MODEL_FALLBACK_ORDER = [
   "gemini-2.5-flash",
@@ -157,9 +157,9 @@ const RESPONSE_SCHEMA = {
   ],
 };
 
-// Local static cache: key -> { pdfBytes, blobUrl, filename, audit, headline, modeNote, isTailored, draft }
+// Local static cache (stores verified builds only; failed LLM fallbacks are not cached so retries work)
 const resumeCache = new Map();
-let activeCacheKey = null;
+let latestPreviewEntry = null;
 let lastDraft = null;
 
 const statusBadge = document.getElementById("status-badge");
@@ -212,8 +212,10 @@ function updateCacheStatus() {
     cacheStatusEl.value = `Cached: ${entry.filename} (${entry.isTailored ? "AI-tailored" : "master"})`;
     downloadBtn.disabled = false;
   } else {
-    cacheStatusEl.value = "Inputs changed — click Generate & Preview to build";
-    downloadBtn.disabled = !activeCacheKey;
+    cacheStatusEl.value = latestPreviewEntry
+      ? "Inputs changed — click Generate & Preview to rebuild"
+      : "No cached build for current inputs";
+    downloadBtn.disabled = !latestPreviewEntry;
   }
 }
 
@@ -330,27 +332,39 @@ function analyzeJd(text) {
     .map(([name]) => name);
 
   const forbiddenFound = Object.entries(FORBIDDEN_TERMS)
-    .filter(([, r]) => r.test(text))
+    .filter(([, r]) => {
+      r.lastIndex = 0;
+      return r.test(text);
+    })
     .map(([name]) => name);
 
   return { matchedCore, matchedExposure, forbiddenFound };
 }
 
 async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
       },
-    }),
-  });
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA,
+        },
+      }),
+    });
+  } catch (netErr) {
+    throw new Error(`Network/CORS error: ${netErr.message}`);
+  }
 
   if (!res.ok) {
     let detail = "";
@@ -367,6 +381,9 @@ async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
 
   const data = await res.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  if (!rawText) {
+    throw new Error("Gemini returned an empty response");
+  }
   return JSON.parse(rawText);
 }
 
@@ -419,14 +436,15 @@ ${pad}`;
         return { tailored, usedModel: model };
       } catch (err) {
         lastError = err;
-        // Stop immediately on auth/key errors instead of looping across models
-        if (err.status === 400 || err.status === 401 || err.status === 403) {
+        const isParseError = err instanceof SyntaxError;
+        // Stop immediately on auth/key/network errors instead of looping across models
+        if (err.status === 400 || err.status === 401 || err.status === 403 || (!err.status && !isParseError)) {
           throw err;
         }
         const retryable =
           err.status === 429 ||
           (err.status >= 500 && err.status < 600) ||
-          err instanceof SyntaxError;
+          isParseError;
         if (!retryable || attempt === GEMINI_RETRY_DELAYS_MS.length) {
           break;
         }
@@ -451,11 +469,11 @@ function buildFinalTypst(headline, summary, skillLines, exposureItems, bullets, 
   const projectsRendered = formatProjects(projects);
 
   return templateText
-    .replace("{{HEADLINE}}", escapeTypst(headline))
-    .replace("{{SUMMARY}}", escapeTypst(summary))
-    .replace("{{SKILLS_BLOCK}}", skillsRendered)
-    .replace("{{EXPERIENCE_BULLETS}}", bulletsRendered)
-    .replace("{{PROJECTS_BLOCK}}", projectsRendered);
+    .replace("{{HEADLINE}}", () => escapeTypst(headline))
+    .replace("{{SUMMARY}}", () => escapeTypst(summary))
+    .replace("{{SKILLS_BLOCK}}", () => skillsRendered)
+    .replace("{{EXPERIENCE_BULLETS}}", () => bulletsRendered)
+    .replace("{{PROJECTS_BLOCK}}", () => projectsRendered);
 }
 
 function renderAuditAndPreview(entry) {
@@ -477,6 +495,7 @@ function renderAuditAndPreview(entry) {
     pdfPreviewEl.src = `${entry.blobUrl}#view=FitH`;
   });
 
+  latestPreviewEntry = entry;
   downloadBtn.disabled = false;
   updateCacheStatus();
 }
@@ -497,7 +516,6 @@ function triggerDownload(entry) {
 previewBtn.addEventListener("click", async () => {
   const cacheKey = getCacheKey();
   if (resumeCache.has(cacheKey)) {
-    activeCacheKey = cacheKey;
     const cached = resumeCache.get(cacheKey);
     lastDraft = cached.draft;
     renderAuditAndPreview({
@@ -538,8 +556,6 @@ previewBtn.addEventListener("click", async () => {
 
     if (!hasKey) {
       modeNote = "No API key configured in app.js";
-    } else if (cleanKey.startsWith("AQ.")) {
-      modeNote = "Invalid key type: AQ. is a Vertex key; use an AI Studio key (AIza...)";
     } else if (shouldCallGemini) {
       try {
         const { tailored, usedModel } = await tailorWithGemini(
@@ -578,6 +594,7 @@ previewBtn.addEventListener("click", async () => {
     for (const bad of audit.forbiddenFound) {
       const rx = FORBIDDEN_TERMS[bad];
       if (rx) {
+        rx.lastIndex = 0;
         headline = headline.replace(rx, "");
         summary = summary.replace(rx, "");
         bullets = bullets.map((b) => b.replace(rx, ""));
@@ -609,6 +626,7 @@ previewBtn.addEventListener("click", async () => {
     const filename = `Arvind_${slug}.pdf`;
     const blobUrl = URL.createObjectURL(new Blob([pdfBytes], { type: "application/pdf" }));
 
+    const cachedTag = isTailored || !shouldCallGemini ? " (cached locally)" : " (not cached — retryable)";
     const entry = {
       pdfBytes,
       blobUrl,
@@ -618,12 +636,13 @@ previewBtn.addEventListener("click", async () => {
       modeNote,
       isTailored,
       draft,
-      statusText: `Preview ready for ${filename} (cached locally) • ${modeNote}${warningNote}`,
+      statusText: `Preview ready for ${filename}${cachedTag} • ${modeNote}${warningNote}`,
     };
 
-    resumeCache.set(cacheKey, entry);
-    activeCacheKey = cacheKey;
-    lastDraft = draft;
+    if (isTailored || !shouldCallGemini) {
+      resumeCache.set(cacheKey, entry);
+      lastDraft = draft;
+    }
     renderAuditAndPreview(entry);
   } catch (err) {
     auditPanel.classList.remove("hidden");
@@ -635,9 +654,10 @@ previewBtn.addEventListener("click", async () => {
 });
 
 downloadBtn.addEventListener("click", () => {
-  const key = resumeCache.has(getCacheKey()) ? getCacheKey() : activeCacheKey;
-  if (key && resumeCache.has(key)) {
-    triggerDownload(resumeCache.get(key));
+  const key = getCacheKey();
+  const entry = resumeCache.get(key) || latestPreviewEntry;
+  if (entry) {
+    triggerDownload(entry);
   }
 });
 
@@ -647,7 +667,7 @@ clearBtn.addEventListener("click", () => {
   jdInput.value = "";
   instructionsInput.value = "";
   lastDraft = null;
-  activeCacheKey = null;
+  latestPreviewEntry = null;
   auditPanel.classList.add("hidden");
   previewPanel.classList.add("hidden");
   pdfPreviewEl.src = "about:blank";
