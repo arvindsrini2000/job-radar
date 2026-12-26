@@ -1,6 +1,6 @@
 import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
 
-// Replace with your restricted Gemini API key before deploying.
+// Set your Gemini API key here (restrict by HTTP referrer in Google AI Studio).
 const GEMINI_API_KEY = "AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g";
 const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
 const MODEL_FALLBACK_ORDER = [
@@ -103,18 +103,50 @@ const DEFAULT_BULLETS = [
   "Incident Response & Diagnostics: Act as the primary on-call technical escalation point, monitoring service metrics and failures to rapidly diagnose root causes and maintain strict SLA compliance across mission-critical systems.",
 ];
 
+const DEFAULT_PROJECTS = [
+  {
+    title: "Enterprise RAG Knowledge Engine (GitHub)",
+    date: "10/2026 - Present",
+    bullets: [
+      "Architected a stateful Retrieval-Augmented Generation (RAG) backend utilizing Java, Spring Boot, and PostgreSQL (pgvector) to transform personal and enterprise notes into a searchable vector knowledge base.",
+      "Engineered custom Markdown AST parsers for logical document chunking and utilized JSONB metadata isolation for vector similarity search, alongside real-time token streaming via Spring ResponseBodyEmitter.",
+    ],
+    tech: "Java, Spring Boot, LangChain4j, RAG, PostgreSQL (pgvector), Docker, Server-Sent Events (SSE), CommonMark",
+  },
+  {
+    title: "Multi-Agent IAM Orchestration",
+    date: "05/2026 - Present",
+    bullets: [
+      "Developed an experimental multi-agent orchestration framework prototype using LangChain4j and Java to automate enterprise infrastructure tasks through natural language.",
+      "Integrated LLM-driven execution flows to securely invoke backend APIs for automated session management and group creation workflows.",
+    ],
+    tech: "Java, LangChain4j, Zoho IAM APIs",
+  },
+];
+
+// Local in-memory cache: key -> { pdfBytes, blobUrl, filename, audit, headline, modeNote, isTailored }
+const resumeCache = new Map();
+let activeCacheKey = null;
+
 const statusBadge = document.getElementById("status-badge");
-const generateBtn = document.getElementById("generate-btn");
+const previewBtn = document.getElementById("preview-btn");
+const downloadBtn = document.getElementById("download-btn");
 const clearBtn = document.getElementById("clear-btn");
 const companyInput = document.getElementById("company-input");
 const roleInput = document.getElementById("role-input");
 const jdInput = document.getElementById("jd-input");
+const instructionsInput = document.getElementById("instructions-input");
 const modelSelect = document.getElementById("model-select");
+const cacheStatusEl = document.getElementById("cache-status");
 const auditPanel = document.getElementById("audit-panel");
+const modeBadgeEl = document.getElementById("mode-badge");
 const matchedTagsEl = document.getElementById("matched-tags");
 const omittedTagsEl = document.getElementById("omitted-tags");
 const headlinePreviewEl = document.getElementById("headline-preview");
 const logMessageEl = document.getElementById("log-message");
+const previewPanel = document.getElementById("preview-panel");
+const previewFilenameEl = document.getElementById("preview-filename");
+const pdfPreviewEl = document.getElementById("pdf-preview");
 
 let templateText = "";
 let scratchpadText = "";
@@ -128,6 +160,28 @@ const withTimeout = (promise, ms, label) =>
       setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
     ),
   ]);
+
+function getCacheKey() {
+  return JSON.stringify([
+    companyInput.value.trim(),
+    roleInput.value.trim(),
+    jdInput.value.trim(),
+    instructionsInput.value.trim(),
+    modelSelect ? modelSelect.value : "gemini-2.5-flash",
+  ]);
+}
+
+function updateCacheStatus() {
+  const key = getCacheKey();
+  if (resumeCache.has(key)) {
+    const entry = resumeCache.get(key);
+    cacheStatusEl.value = `Cached: ${entry.filename} (${entry.isTailored ? "AI-tailored" : "master"})`;
+    downloadBtn.disabled = false;
+  } else {
+    cacheStatusEl.value = "No cached build for current inputs";
+    downloadBtn.disabled = true;
+  }
+}
 
 async function init() {
   try {
@@ -151,17 +205,15 @@ async function init() {
       statusBadge.textContent = "Typst Ready";
       statusBadge.classList.add("ready");
     }
-    if (generateBtn) generateBtn.disabled = false;
+    previewBtn.disabled = false;
   } catch (err) {
     console.error("Init error:", err);
     if (statusBadge) {
       statusBadge.textContent = "Init Error";
       statusBadge.title = err.message;
     }
-    if (auditPanel && logMessageEl) {
-      auditPanel.classList.remove("hidden");
-      logMessageEl.textContent = `Init failed: ${err.message}`;
-    }
+    auditPanel.classList.remove("hidden");
+    logMessageEl.textContent = `Init failed: ${err.message}`;
   }
 }
 
@@ -192,6 +244,20 @@ function formatBullet(b) {
   return `- ${clean}`;
 }
 
+function formatProjects(projects) {
+  return projects
+    .map((proj) => {
+      const title = escapeTypst(proj.title || "Project");
+      const date = escapeTypst(proj.date || "");
+      const bullets = (Array.isArray(proj.bullets) ? proj.bullets : [])
+        .map((b) => `- ${escapeTypst(b).replace(/^[-•*]\s*/, "")}`)
+        .join("\n");
+      const tech = proj.tech ? `\n- *Tech:* ${escapeTypst(proj.tech)}` : "";
+      return `#grid(\n  columns: (1fr, auto),\n  align: (left, right),\n  [*${title}*],\n  [_${date}_],\n)\n#v(0.5pt)\n${bullets}${tech}`;
+    })
+    .join("\n\n#v(4pt)\n");
+}
+
 function sanitizeLead(text, fallback) {
   let out = String(text || "").replace(
     /\b(?:Technical\s+|Tech\s+|Team\s+)?Lead(?:ing)?\b[\s\-—|]*/gi,
@@ -199,6 +265,25 @@ function sanitizeLead(text, fallback) {
   );
   out = out.replace(/^[|\-—\s]+|[|\-—\s]+$/g, "").trim();
   return out || fallback;
+}
+
+function sortCoreSkillsByMatch(skillLines, matchedCore) {
+  const matchedSet = new Set(matchedCore.map((s) => s.toLowerCase()));
+  return skillLines.map((line) => {
+    const idx = line.indexOf(":");
+    if (idx === -1) return line;
+    const cat = line.slice(0, idx).trim();
+    const items = line
+      .slice(idx + 1)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const prioritized = [
+      ...items.filter((i) => matchedSet.has(i.toLowerCase())),
+      ...items.filter((i) => !matchedSet.has(i.toLowerCase())),
+    ];
+    return `${cat}: ${prioritized.join(", ")}`;
+  });
 }
 
 function analyzeJd(text) {
@@ -226,7 +311,7 @@ async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ parts: [{ text: userPrompt }] }],
       generationConfig: {
-        temperature: 0.15,
+        temperature: 0.2,
         responseMimeType: "application/json",
       },
     }),
@@ -243,21 +328,32 @@ async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
   return JSON.parse(rawText);
 }
 
-async function tailorWithGemini(apiKey, preferredModel, company, role, jd, audit, pad) {
-  const systemPrompt = `You are a strict, zero-hallucination ATS resume tailoring engine for Arvind B S (Backend Engineer with 4+ years of experience at Zoho).
+async function tailorWithGemini(apiKey, preferredModel, company, role, jd, instructions, audit, pad) {
+  const systemPrompt = `You are a strict, zero-hallucination ATS resume tailoring engine AND instruction bot for Arvind B S (Backend Engineer with 4+ years of experience at Zoho).
 Rules:
-1. NEVER include any term from FORBIDDEN_TERMS.
+1. NEVER include any term from FORBIDDEN_TERMS (even if asked in custom instructions).
 2. NEVER use the word "Lead" in headline or summary (position him as "Backend Engineer" or "Senior Backend Engineer" if Senior).
 3. Keep exposure items (Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker) strictly framed as exposure, never hands-on/production in summary.
-4. Preserve all 7 Zoho experience bullets/pillars from the scratchpad, reordered by relevance to the JD, keeping metrics intact.
-5. Return strictly valid JSON matching:
-{"headline": string, "summary": string, "skill_lines": string[], "exposure_items": string[], "experience_bullets": string[]}`;
+4. Preserve all 7 Zoho experience bullets/pillars from the scratchpad, reordered so the top 2 match the JD and custom instructions, keeping metrics intact.
+5. Apply the user's CUSTOM_INSTRUCTIONS (such as reconstructing a specific project, adjusting summary framing, or tweaking wording) as long as they do not violate rules 1-3.
+6. Return strictly valid JSON matching:
+{
+  "headline": string,
+  "summary": string,
+  "skill_lines": string[],
+  "exposure_items": string[],
+  "experience_bullets": string[],
+  "projects": [{ "title": string, "date": string, "bullets": string[], "tech": string }]
+}`;
 
   const userPrompt = `Company: ${company || "Target Company"}
 Role: ${role || "Backend Engineer"}
 MUST_INCLUDE_CORE: ${audit.matchedCore.join(", ") || "None"}
 MUST_INCLUDE_EXPOSURE: ${audit.matchedExposure.join(", ") || "None"}
 FORBIDDEN_TERMS: ${audit.forbiddenFound.join(", ") || "None"}
+
+CUSTOM_INSTRUCTIONS:
+${instructions || "None — optimize cleanly for the target JD."}
 
 Job Description:
 ${jd.slice(0, 8000)}
@@ -283,10 +379,8 @@ ${pad}`;
           break;
         }
         const delay = GEMINI_RETRY_DELAYS_MS[attempt];
-        if (logMessageEl && auditPanel) {
-          auditPanel.classList.remove("hidden");
-          logMessageEl.textContent = `Retrying ${model} (${err.message}) in ${delay / 1000}s…`;
-        }
+        auditPanel.classList.remove("hidden");
+        logMessageEl.textContent = `Retrying ${model} (${err.message}) in ${delay / 1000}s…`;
         await sleep(delay);
       }
     }
@@ -295,54 +389,89 @@ ${pad}`;
   throw lastError || new Error("Gemini tailoring failed across all models");
 }
 
-function buildFinalTypst(headline, summary, skillLines, exposureItems, bullets) {
+function buildFinalTypst(headline, summary, skillLines, exposureItems, bullets, projects) {
   const skillsRendered = [
     ...skillLines.map(formatSkillLine),
     `*Exposure to:* ${escapeTypst(exposureItems.join(", "))}`,
   ].join(" \\\n  ");
 
   const bulletsRendered = bullets.map(formatBullet).join("\n");
+  const projectsRendered = formatProjects(projects);
 
   return templateText
     .replace("{{HEADLINE}}", escapeTypst(headline))
     .replace("{{SUMMARY}}", escapeTypst(summary))
     .replace("{{SKILLS_BLOCK}}", skillsRendered)
-    .replace("{{EXPERIENCE_BULLETS}}", bulletsRendered);
+    .replace("{{EXPERIENCE_BULLETS}}", bulletsRendered)
+    .replace("{{PROJECTS_BLOCK}}", projectsRendered);
 }
 
-function triggerDownload(pdfBytes, filename) {
-  const blob = new Blob([pdfBytes], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
+function renderAuditAndPreview(entry) {
+  auditPanel.classList.remove("hidden");
+  modeBadgeEl.textContent = entry.isTailored ? entry.modeNote : "Fallback Master";
+  modeBadgeEl.className = `badge small ${entry.isTailored ? "ready" : "warn"}`;
+  matchedTagsEl.textContent =
+    [...entry.audit.matchedCore, ...entry.audit.matchedExposure].join(", ") || "Core Java Backend";
+  omittedTagsEl.textContent = entry.audit.forbiddenFound.join(", ") || "None";
+  headlinePreviewEl.textContent = entry.headline;
+  logMessageEl.textContent = entry.statusText;
+
+  previewPanel.classList.remove("hidden");
+  previewFilenameEl.textContent = entry.filename;
+  pdfPreviewEl.src = entry.blobUrl;
+  downloadBtn.disabled = false;
+  updateCacheStatus();
+}
+
+function triggerDownload(entry) {
   const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
+  a.href = entry.blobUrl;
+  a.download = entry.filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-generateBtn.addEventListener("click", async () => {
+[companyInput, roleInput, jdInput, instructionsInput, modelSelect].forEach((el) => {
+  if (el) el.addEventListener("input", updateCacheStatus);
+});
+
+previewBtn.addEventListener("click", async () => {
+  const cacheKey = getCacheKey();
+  if (resumeCache.has(cacheKey)) {
+    activeCacheKey = cacheKey;
+    const cached = resumeCache.get(cacheKey);
+    renderAuditAndPreview({
+      ...cached,
+      statusText: `Loaded ${cached.filename} from local cache (0 API calls) • ${cached.modeNote}`,
+    });
+    return;
+  }
+
   const company = companyInput.value.trim();
   const role = roleInput.value.trim();
   const jd = jdInput.value.trim();
+  const instructions = instructionsInput.value.trim();
   const model = modelSelect ? modelSelect.value : "gemini-2.5-flash";
 
   const audit = analyzeJd(`${role}\n${jd}`);
   let headline = DEFAULT_HEADLINE;
   let summary = DEFAULT_SUMMARY;
-  let skillLines = [...DEFAULT_SKILL_LINES];
+  let skillLines = sortCoreSkillsByMatch([...DEFAULT_SKILL_LINES], audit.matchedCore);
   let exposureItems = [...new Set([...audit.matchedExposure, ...DEFAULT_EXPOSURE])];
   let bullets = [...DEFAULT_BULLETS];
-  let modeNote = "Deterministic verified master build (no JD / placeholder key)";
+  let projects = DEFAULT_PROJECTS.map((p) => ({ ...p, bullets: [...p.bullets] }));
+  let modeNote = "Master build (no JD/instructions or placeholder key)";
+  let isTailored = false;
 
-  generateBtn.disabled = true;
-  generateBtn.textContent = "Compiling PDF…";
+  previewBtn.disabled = true;
+  previewBtn.textContent = "Generating Preview…";
 
   try {
-    const hasHardcodedKey =
-      GEMINI_API_KEY && !GEMINI_API_KEY.includes("AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g");
-    if (hasHardcodedKey && jd.length >= 80) {
+    const hasKey = Boolean(GEMINI_API_KEY) && GEMINI_API_KEY !== "REPLACE_WITH_YOUR_KEY";
+    const shouldCallGemini = hasKey && (jd.length >= 60 || instructions.length >= 10);
+
+    if (shouldCallGemini) {
       try {
         const { tailored, usedModel } = await tailorWithGemini(
           GEMINI_API_KEY,
@@ -350,13 +479,14 @@ generateBtn.addEventListener("click", async () => {
           company,
           role,
           jd,
+          instructions,
           audit,
           scratchpadText
         );
         headline = sanitizeLead(tailored.headline, DEFAULT_HEADLINE);
         summary = sanitizeLead(tailored.summary, DEFAULT_SUMMARY);
         if (Array.isArray(tailored.skill_lines) && tailored.skill_lines.length === 5) {
-          skillLines = tailored.skill_lines;
+          skillLines = sortCoreSkillsByMatch(tailored.skill_lines, audit.matchedCore);
         }
         if (Array.isArray(tailored.exposure_items) && tailored.exposure_items.length > 0) {
           exposureItems = tailored.exposure_items;
@@ -364,10 +494,14 @@ generateBtn.addEventListener("click", async () => {
         if (Array.isArray(tailored.experience_bullets) && tailored.experience_bullets.length === 7) {
           bullets = tailored.experience_bullets;
         }
+        if (Array.isArray(tailored.projects) && tailored.projects.length > 0) {
+          projects = tailored.projects;
+        }
         modeNote = `Tailored with ${usedModel}`;
+        isTailored = true;
       } catch (llmErr) {
         console.warn("Gemini retries exhausted; falling back to master build:", llmErr);
-        modeNote = `Fallback master build (${llmErr.message})`;
+        modeNote = `Fallback (${llmErr.message})`;
       }
     }
 
@@ -377,12 +511,16 @@ generateBtn.addEventListener("click", async () => {
         headline = headline.replace(rx, "");
         summary = summary.replace(rx, "");
         bullets = bullets.map((b) => b.replace(rx, ""));
+        projects = projects.map((p) => ({
+          ...p,
+          bullets: (p.bullets || []).map((b) => b.replace(rx, "")),
+        }));
       }
     }
     headline = sanitizeLead(headline, DEFAULT_HEADLINE);
     summary = sanitizeLead(summary, DEFAULT_SUMMARY);
 
-    const typSource = buildFinalTypst(headline, summary, skillLines, exposureItems, bullets);
+    const typSource = buildFinalTypst(headline, summary, skillLines, exposureItems, bullets, projects);
     const pdfBytes = await $typst.pdf({ mainContent: typSource });
 
     const slug =
@@ -390,20 +528,35 @@ generateBtn.addEventListener("click", async () => {
         .replace(/[^A-Za-z0-9]+/g, "_")
         .replace(/^_|_$/g, "") || "Tailored";
     const filename = `Arvind_${slug}.pdf`;
-    triggerDownload(pdfBytes, filename);
+    const blobUrl = URL.createObjectURL(new Blob([pdfBytes], { type: "application/pdf" }));
 
-    auditPanel.classList.remove("hidden");
-    matchedTagsEl.textContent =
-      [...audit.matchedCore, ...audit.matchedExposure].join(", ") || "Core Java Backend";
-    omittedTagsEl.textContent = audit.forbiddenFound.join(", ") || "None";
-    headlinePreviewEl.textContent = headline;
-    logMessageEl.textContent = `Downloaded ${filename} • ${modeNote}`;
+    const entry = {
+      pdfBytes,
+      blobUrl,
+      filename,
+      audit,
+      headline,
+      modeNote,
+      isTailored,
+      statusText: `Preview ready for ${filename} (cached locally — click Download Verified PDF) • ${modeNote}`,
+    };
+
+    resumeCache.set(cacheKey, entry);
+    activeCacheKey = cacheKey;
+    renderAuditAndPreview(entry);
   } catch (err) {
     auditPanel.classList.remove("hidden");
     logMessageEl.textContent = `Error: ${err.message}`;
   } finally {
-    generateBtn.disabled = false;
-    generateBtn.textContent = "Generate & Download PDF";
+    previewBtn.disabled = false;
+    previewBtn.textContent = "Generate & Preview";
+  }
+});
+
+downloadBtn.addEventListener("click", () => {
+  const key = resumeCache.has(getCacheKey()) ? getCacheKey() : activeCacheKey;
+  if (key && resumeCache.has(key)) {
+    triggerDownload(resumeCache.get(key));
   }
 });
 
@@ -411,7 +564,11 @@ clearBtn.addEventListener("click", () => {
   companyInput.value = "";
   roleInput.value = "";
   jdInput.value = "";
+  instructionsInput.value = "";
   auditPanel.classList.add("hidden");
+  previewPanel.classList.add("hidden");
+  pdfPreviewEl.src = "";
+  updateCacheStatus();
 });
 
 init();
