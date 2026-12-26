@@ -1,6 +1,7 @@
 import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
 
-// Set your Gemini API key here (restrict by HTTP referrer in Google AI Studio).
+// Use a Google AI Studio API key (starts with "AIza..."), NOT a Vertex "AQ." key.
+// Restrict it by HTTP referrer in Google AI Studio.
 const GEMINI_API_KEY = "AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g";
 const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
 const MODEL_FALLBACK_ORDER = [
@@ -75,11 +76,11 @@ const FORBIDDEN_TERMS = {
 const DEFAULT_HEADLINE = "Backend Engineer";
 const DEFAULT_SUMMARY =
   "Backend Engineer with 4+ years of experience designing, building, and operating " +
-  "production-grade distributed systems, backend platform services, and enterprise authorization " +
-  "frameworks. Proven track record of scaling mission-critical platforms for 10M+ users, " +
-  "monitoring performance and diagnostic metrics, and executing zero-downtime migrations. " +
-  "Hands-on backend experience utilizing Java and SQL, complemented by exposure to Spring Boot, " +
-  "Kafka, AI/LLM agent frameworks, and RAG vector search integration.";
+  "production-grade distributed systems, shared backend frameworks, and enterprise authorization " +
+  "platforms. Proven track record of scaling mission-critical services for 10M+ users and 600+ APIs, " +
+  "engineering high-volume data pipelines, and executing zero-downtime migrations with end-to-end " +
+  "production ownership. Hands-on backend experience utilizing Java and SQL, complemented by exposure " +
+  "to Spring Boot, Kafka, AI/LLM agent frameworks, and RAG vector search integration.";
 
 const DEFAULT_SKILL_LINES = [
   "Programming Languages: Java, SQL",
@@ -94,13 +95,13 @@ const DEFAULT_EXPOSURE = [
 ];
 
 const DEFAULT_BULLETS = [
-  "Mission-Critical Centralized Authorization Architecture: Drive technical design for a unified RBAC system serving as a security-critical access control gateway. Leveraged Hexagonal Architecture and CQRS to decouple backend logic and optimize read-heavy evaluations for complex enterprise scenarios.",
-  "Server-Side Access Control Policy Engine: Co-designed the company's IAM Policy Language (IPL), a custom YAML-based DSL serving as the server-side ACL layer across backend APIs. Pre-validated policies via JEXL at build-time to eliminate runtime overhead and ensure rapid, reliable policy enforcement.",
-  "High-Scale Identity Provisioning & Concurrency: Revamped Zoho's core Groups platform serving 10M+ users, resolving 100+ critical bugs. Engineered a dynamic rule-based membership framework with rigorous concurrency and thread-safety controls for bulk data processing and mid-population joins.",
-  "Low-Latency Resilient API Migration: Led architectural overhaul of the UnifiedGroups schema across 100+ legacy RESTful backend services handling 15M daily calls. Applied idempotent design principles to guarantee zero downtime and optimal service performance.",
-  "Core Framework Transaction Consistency: Engineered a framework-level transactional wrapper leveraging MySQL native transactions. Enabled strict database atomicity, ensuring automated rollbacks for Redis cache operations and audit logs during downstream failures.",
-  "Distributed Audit & Performance Monitoring: Built an HDFS-based high-volume audit platform with ORC columnar compression. Developed an hourly batch ingestion pipeline persisting 100M+ daily events under strict SLAs, accompanied by an Apache Spark distributed query engine for operational troubleshooting and performance analysis.",
-  "Incident Response & Diagnostics: Act as the primary on-call technical escalation point, monitoring service metrics and failures to rapidly diagnose root causes and maintain strict SLA compliance across mission-critical systems.",
+  "Mission-Critical Centralized Authorization Architecture: Drive technical design for a unified RBAC system serving as a security-critical access control gateway. Leveraged Hexagonal Architecture and CQRS to decouple backend logic and optimize read-heavy evaluations, and currently designing the caching and indexing layer using Zookie-based versioning, invalidation strategies, and Leopard indexing for complex enterprise scenarios.",
+  "Server-Side Access Control Policy Engine: Co-designed the company's IAM Policy Language (IPL), a custom YAML-based DSL serving as the server-side ACL layer seamlessly integrated across 600+ legacy IAM APIs. Delivered on an accelerated two-month timeline, pre-validating policies via JEXL at build-time to eliminate runtime overhead and ensure rapid, reliable policy enforcement.",
+  "High-Scale Identity Provisioning & Concurrency: Revamped Zoho's underutilized Groups module into a core cross-product access and sharing platform serving 10M+ users while resolving 100+ critical bugs. Engineered a dynamic rule-based membership framework enabling automated security policy application, soft-delete group recovery, and lifecycle expiration, backed by rigorous concurrency and thread-safety controls for bulk data processing and mid-population joins.",
+  "Low-Latency Resilient API Migration: Led architectural overhaul of the UnifiedGroups schema across 100+ legacy RESTful backend services handling 15M daily calls to support dynamic membership and extended group capabilities. Applied idempotent design principles to guarantee zero downtime and optimal service performance.",
+  "Core Framework Transaction Consistency: Engineered a framework-level transactional wrapper leveraging MySQL native transactions to guarantee strict database atomicity, automating rollbacks for Redis cache operations and audit logs and significantly reducing support load from partial failures. Took cross-cutting ownership of the core IAM framework, debugging complex legacy code paths and delivering shared framework enhancements used by 100+ engineers.",
+  "Distributed Audit & Performance Monitoring: Built an HDFS-based high-volume audit platform from scratch, running storage format R&D and query/compression benchmarking across major formats to standardize on ORC columnar compression. Developed an hourly batch ingestion pipeline persisting 100M+ daily events under strict SLAs, accompanied by an Apache Spark distributed query engine for operational troubleshooting and performance analysis.",
+  "Incident Response & Diagnostics: Act as the primary on-call technical escalation point across owned IAM modules, taking end-to-end ownership of production and customer escalations (including off-hours and weekends), monitoring service metrics, diagnosing root causes, and maintaining strict SLA compliance across mission-critical systems.",
 ];
 
 const DEFAULT_PROJECTS = [
@@ -124,9 +125,42 @@ const DEFAULT_PROJECTS = [
   },
 ];
 
-// Local in-memory cache: key -> { pdfBytes, blobUrl, filename, audit, headline, modeNote, isTailored }
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    headline: { type: "STRING" },
+    summary: { type: "STRING" },
+    skill_lines: { type: "ARRAY", items: { type: "STRING" } },
+    exposure_items: { type: "ARRAY", items: { type: "STRING" } },
+    experience_bullets: { type: "ARRAY", items: { type: "STRING" } },
+    projects: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          date: { type: "STRING" },
+          bullets: { type: "ARRAY", items: { type: "STRING" } },
+          tech: { type: "STRING" },
+        },
+        required: ["title", "date", "bullets", "tech"],
+      },
+    },
+  },
+  required: [
+    "headline",
+    "summary",
+    "skill_lines",
+    "exposure_items",
+    "experience_bullets",
+    "projects",
+  ],
+};
+
+// Local static cache: key -> { pdfBytes, blobUrl, filename, audit, headline, modeNote, isTailored, draft }
 const resumeCache = new Map();
 let activeCacheKey = null;
+let lastDraft = null;
 
 const statusBadge = document.getElementById("status-badge");
 const previewBtn = document.getElementById("preview-btn");
@@ -178,16 +212,16 @@ function updateCacheStatus() {
     cacheStatusEl.value = `Cached: ${entry.filename} (${entry.isTailored ? "AI-tailored" : "master"})`;
     downloadBtn.disabled = false;
   } else {
-    cacheStatusEl.value = "No cached build for current inputs";
-    downloadBtn.disabled = true;
+    cacheStatusEl.value = "Inputs changed — click Generate & Preview to build";
+    downloadBtn.disabled = !activeCacheKey;
   }
 }
 
 async function init() {
   try {
     const [tplRes, padRes] = await Promise.all([
-      fetch("./resume.typ"),
-      fetch("./master_bullets.md"),
+      fetch("./resume.typ", { cache: "no-cache" }),
+      fetch("./master_bullets.md", { cache: "no-cache" }),
     ]);
     if (!tplRes.ok) throw new Error(`Failed to load resume.typ (${tplRes.status})`);
     if (!padRes.ok) throw new Error(`Failed to load master_bullets.md (${padRes.status})`);
@@ -313,12 +347,20 @@ async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
       generationConfig: {
         temperature: 0.2,
         responseMimeType: "application/json",
+        responseSchema: RESPONSE_SCHEMA,
       },
     }),
   });
 
   if (!res.ok) {
-    const err = new Error(`Gemini HTTP ${res.status}`);
+    let detail = "";
+    try {
+      const errJson = await res.json();
+      detail = errJson?.error?.message ? ` — ${errJson.error.message}` : "";
+    } catch {
+      // ignore non-JSON error body
+    }
+    const err = new Error(`Gemini HTTP ${res.status}${detail}`);
     err.status = res.status;
     throw err;
   }
@@ -328,23 +370,29 @@ async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
   return JSON.parse(rawText);
 }
 
-async function tailorWithGemini(apiKey, preferredModel, company, role, jd, instructions, audit, pad) {
+async function tailorWithGemini(
+  apiKey,
+  preferredModel,
+  company,
+  role,
+  jd,
+  instructions,
+  audit,
+  pad,
+  previousDraft
+) {
   const systemPrompt = `You are a strict, zero-hallucination ATS resume tailoring engine AND instruction bot for Arvind B S (Backend Engineer with 4+ years of experience at Zoho).
 Rules:
 1. NEVER include any term from FORBIDDEN_TERMS (even if asked in custom instructions).
 2. NEVER use the word "Lead" in headline or summary (position him as "Backend Engineer" or "Senior Backend Engineer" if Senior).
 3. Keep exposure items (Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker) strictly framed as exposure, never hands-on/production in summary.
-4. Preserve all 7 Zoho experience bullets/pillars from the scratchpad, reordered so the top 2 match the JD and custom instructions, keeping metrics intact.
-5. Apply the user's CUSTOM_INSTRUCTIONS (such as reconstructing a specific project, adjusting summary framing, or tweaking wording) as long as they do not violate rules 1-3.
-6. Return strictly valid JSON matching:
-{
-  "headline": string,
-  "summary": string,
-  "skill_lines": string[],
-  "exposure_items": string[],
-  "experience_bullets": string[],
-  "projects": [{ "title": string, "date": string, "bullets": string[], "tech": string }]
-}`;
+4. Preserve all 7 Zoho experience pillars from the scratchpad (reordered so the top 2 match the JD), UNLESS CUSTOM_INSTRUCTIONS explicitly asks to edit, condense, or restructure specific bullets.
+5. HIGHEST PRIORITY (within rules 1-3): Carefully execute CUSTOM_INSTRUCTIONS. If CUSTOM_INSTRUCTIONS asks to reconstruct a project, change framing, highlight a specific architecture, or revise CURRENT_DRAFT, make clear, visible edits to the corresponding fields in your JSON output.
+6. Keep total resume length crisp so it fits cleanly on 1 single A4 page.`;
+
+  const draftSection = previousDraft
+    ? `\nCURRENT_DRAFT (revise this directly when applying CUSTOM_INSTRUCTIONS):\n${JSON.stringify(previousDraft, null, 2)}\n`
+    : "";
 
   const userPrompt = `Company: ${company || "Target Company"}
 Role: ${role || "Backend Engineer"}
@@ -352,13 +400,13 @@ MUST_INCLUDE_CORE: ${audit.matchedCore.join(", ") || "None"}
 MUST_INCLUDE_EXPOSURE: ${audit.matchedExposure.join(", ") || "None"}
 FORBIDDEN_TERMS: ${audit.forbiddenFound.join(", ") || "None"}
 
-CUSTOM_INSTRUCTIONS:
+CUSTOM_INSTRUCTIONS (MUST APPLY):
 ${instructions || "None — optimize cleanly for the target JD."}
-
+${draftSection}
 Job Description:
 ${jd.slice(0, 8000)}
 
-Scratchpad:
+Verified Scratchpad:
 ${pad}`;
 
   const models = [preferredModel, ...MODEL_FALLBACK_ORDER.filter((m) => m !== preferredModel)];
@@ -371,6 +419,10 @@ ${pad}`;
         return { tailored, usedModel: model };
       } catch (err) {
         lastError = err;
+        // Stop immediately on auth/key errors instead of looping across models
+        if (err.status === 400 || err.status === 401 || err.status === 403) {
+          throw err;
+        }
         const retryable =
           err.status === 429 ||
           (err.status >= 500 && err.status < 600) ||
@@ -418,7 +470,13 @@ function renderAuditAndPreview(entry) {
 
   previewPanel.classList.remove("hidden");
   previewFilenameEl.textContent = entry.filename;
-  pdfPreviewEl.src = entry.blobUrl;
+
+  // Force clean iframe reload so Chromium/Safari always repaints the updated PDF
+  pdfPreviewEl.src = "about:blank";
+  requestAnimationFrame(() => {
+    pdfPreviewEl.src = `${entry.blobUrl}#view=FitH`;
+  });
+
   downloadBtn.disabled = false;
   updateCacheStatus();
 }
@@ -441,6 +499,7 @@ previewBtn.addEventListener("click", async () => {
   if (resumeCache.has(cacheKey)) {
     activeCacheKey = cacheKey;
     const cached = resumeCache.get(cacheKey);
+    lastDraft = cached.draft;
     renderAuditAndPreview({
       ...cached,
       statusText: `Loaded ${cached.filename} from local cache (0 API calls) • ${cached.modeNote}`,
@@ -461,46 +520,57 @@ previewBtn.addEventListener("click", async () => {
   let exposureItems = [...new Set([...audit.matchedExposure, ...DEFAULT_EXPOSURE])];
   let bullets = [...DEFAULT_BULLETS];
   let projects = DEFAULT_PROJECTS.map((p) => ({ ...p, bullets: [...p.bullets] }));
-  let modeNote = "Master build (no JD/instructions or placeholder key)";
+  let modeNote = "Master build";
   let isTailored = false;
+  let warningNote = "";
+
+  if (!templateText.includes("{{PROJECTS_BLOCK}}")) {
+    warningNote = " | Warning: resume.typ is missing {{PROJECTS_BLOCK}} (project edits won't show)";
+  }
 
   previewBtn.disabled = true;
   previewBtn.textContent = "Generating Preview…";
 
   try {
-    const hasKey = Boolean(GEMINI_API_KEY) && GEMINI_API_KEY !== "REPLACE_WITH_YOUR_KEY";
-    const shouldCallGemini = hasKey && (jd.length >= 60 || instructions.length >= 10);
+    const cleanKey = (GEMINI_API_KEY || "").trim();
+    const hasKey = Boolean(cleanKey) && !cleanKey.includes("REPLACE_WITH_YOUR");
+    const shouldCallGemini = hasKey && (jd.length >= 40 || instructions.length >= 5);
 
-    if (shouldCallGemini) {
+    if (!hasKey) {
+      modeNote = "No API key configured in app.js";
+    } else if (cleanKey.startsWith("AQ.")) {
+      modeNote = "Invalid key type: AQ. is a Vertex key; use an AI Studio key (AIza...)";
+    } else if (shouldCallGemini) {
       try {
         const { tailored, usedModel } = await tailorWithGemini(
-          GEMINI_API_KEY,
+          cleanKey,
           model,
           company,
           role,
           jd,
           instructions,
           audit,
-          scratchpadText
+          scratchpadText,
+          instructions ? lastDraft : null
         );
         headline = sanitizeLead(tailored.headline, DEFAULT_HEADLINE);
         summary = sanitizeLead(tailored.summary, DEFAULT_SUMMARY);
-        if (Array.isArray(tailored.skill_lines) && tailored.skill_lines.length === 5) {
+        if (Array.isArray(tailored.skill_lines) && tailored.skill_lines.length > 0) {
           skillLines = sortCoreSkillsByMatch(tailored.skill_lines, audit.matchedCore);
         }
         if (Array.isArray(tailored.exposure_items) && tailored.exposure_items.length > 0) {
           exposureItems = tailored.exposure_items;
         }
-        if (Array.isArray(tailored.experience_bullets) && tailored.experience_bullets.length === 7) {
+        if (Array.isArray(tailored.experience_bullets) && tailored.experience_bullets.length > 0) {
           bullets = tailored.experience_bullets;
         }
         if (Array.isArray(tailored.projects) && tailored.projects.length > 0) {
           projects = tailored.projects;
         }
-        modeNote = `Tailored with ${usedModel}`;
+        modeNote = `Tailored with ${usedModel}${instructions ? " + Instructions" : ""}`;
         isTailored = true;
       } catch (llmErr) {
-        console.warn("Gemini retries exhausted; falling back to master build:", llmErr);
+        console.warn("Gemini failed; falling back to master build:", llmErr);
         modeNote = `Fallback (${llmErr.message})`;
       }
     }
@@ -520,6 +590,15 @@ previewBtn.addEventListener("click", async () => {
     headline = sanitizeLead(headline, DEFAULT_HEADLINE);
     summary = sanitizeLead(summary, DEFAULT_SUMMARY);
 
+    const draft = {
+      headline,
+      summary,
+      skill_lines: skillLines,
+      exposure_items: exposureItems,
+      experience_bullets: bullets,
+      projects,
+    };
+
     const typSource = buildFinalTypst(headline, summary, skillLines, exposureItems, bullets, projects);
     const pdfBytes = await $typst.pdf({ mainContent: typSource });
 
@@ -538,11 +617,13 @@ previewBtn.addEventListener("click", async () => {
       headline,
       modeNote,
       isTailored,
-      statusText: `Preview ready for ${filename} (cached locally — click Download Verified PDF) • ${modeNote}`,
+      draft,
+      statusText: `Preview ready for ${filename} (cached locally) • ${modeNote}${warningNote}`,
     };
 
     resumeCache.set(cacheKey, entry);
     activeCacheKey = cacheKey;
+    lastDraft = draft;
     renderAuditAndPreview(entry);
   } catch (err) {
     auditPanel.classList.remove("hidden");
@@ -565,9 +646,11 @@ clearBtn.addEventListener("click", () => {
   roleInput.value = "";
   jdInput.value = "";
   instructionsInput.value = "";
+  lastDraft = null;
+  activeCacheKey = null;
   auditPanel.classList.add("hidden");
   previewPanel.classList.add("hidden");
-  pdfPreviewEl.src = "";
+  pdfPreviewEl.src = "about:blank";
   updateCacheStatus();
 });
 
