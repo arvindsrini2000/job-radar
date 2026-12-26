@@ -1,4 +1,4 @@
-import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.5.5/dist/esm/contrib/all-in-one-lite.mjs";
+import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
 
 // Replace with your restricted Gemini API key before deploying.
 const GEMINI_API_KEY = "AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g";
@@ -11,12 +11,12 @@ const MODEL_FALLBACK_ORDER = [
 
 $typst.setCompilerInitOptions({
   getModule: () =>
-    "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.5.5/pkg/typst_ts_web_compiler_bg.wasm",
+    "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
 });
 
 $typst.setRendererInitOptions({
   getModule: () =>
-    "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer@0.5.5/pkg/typst_ts_renderer_bg.wasm",
+    "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer@0.7.0/pkg/typst_ts_renderer_bg.wasm",
 });
 
 const CORE_SKILLS = {
@@ -121,6 +121,14 @@ let scratchpadText = "";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const withTimeout = (promise, ms, label) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+
 async function init() {
   try {
     const [tplRes, padRes] = await Promise.all([
@@ -133,7 +141,11 @@ async function init() {
     templateText = await tplRes.text();
     scratchpadText = await padRes.text();
 
-    await $typst.pdf({ mainContent: '#set page(paper: "a4")\nReady' });
+    await withTimeout(
+      $typst.pdf({ mainContent: '#set page(paper: "a4")\nReady' }),
+      15000,
+      "Typst WASM"
+    );
 
     if (statusBadge) {
       statusBadge.textContent = "Typst Ready";
@@ -263,12 +275,15 @@ ${pad}`;
         return { tailored, usedModel: model };
       } catch (err) {
         lastError = err;
-        const retryable = err.status === 429 || (err.status >= 500 && err.status < 600) || err instanceof SyntaxError;
+        const retryable =
+          err.status === 429 ||
+          (err.status >= 500 && err.status < 600) ||
+          err instanceof SyntaxError;
         if (!retryable || attempt === GEMINI_RETRY_DELAYS_MS.length) {
           break;
         }
         const delay = GEMINI_RETRY_DELAYS_MS[attempt];
-        if (logMessageEl) {
+        if (logMessageEl && auditPanel) {
           auditPanel.classList.remove("hidden");
           logMessageEl.textContent = `Retrying ${model} (${err.message}) in ${delay / 1000}s…`;
         }
@@ -311,7 +326,7 @@ generateBtn.addEventListener("click", async () => {
   const company = companyInput.value.trim();
   const role = roleInput.value.trim();
   const jd = jdInput.value.trim();
-  const model = modelSelect.value;
+  const model = modelSelect ? modelSelect.value : "gemini-2.5-flash";
 
   const audit = analyzeJd(`${role}\n${jd}`);
   let headline = DEFAULT_HEADLINE;
@@ -325,7 +340,8 @@ generateBtn.addEventListener("click", async () => {
   generateBtn.textContent = "Compiling PDF…";
 
   try {
-    const hasHardcodedKey = GEMINI_API_KEY && !GEMINI_API_KEY.includes("REPLACE_WITH_YOUR_KEY");
+    const hasHardcodedKey =
+      GEMINI_API_KEY && !GEMINI_API_KEY.includes("AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g");
     if (hasHardcodedKey && jd.length >= 80) {
       try {
         const { tailored, usedModel } = await tailorWithGemini(
@@ -369,12 +385,16 @@ generateBtn.addEventListener("click", async () => {
     const typSource = buildFinalTypst(headline, summary, skillLines, exposureItems, bullets);
     const pdfBytes = await $typst.pdf({ mainContent: typSource });
 
-    const slug = (company || "Tailored").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Tailored";
+    const slug =
+      (company || "Tailored")
+        .replace(/[^A-Za-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "") || "Tailored";
     const filename = `Arvind_${slug}.pdf`;
     triggerDownload(pdfBytes, filename);
 
     auditPanel.classList.remove("hidden");
-    matchedTagsEl.textContent = [...audit.matchedCore, ...audit.matchedExposure].join(", ") || "Core Java Backend";
+    matchedTagsEl.textContent =
+      [...audit.matchedCore, ...audit.matchedExposure].join(", ") || "Core Java Backend";
     omittedTagsEl.textContent = audit.forbiddenFound.join(", ") || "None";
     headlinePreviewEl.textContent = headline;
     logMessageEl.textContent = `Downloaded ${filename} • ${modeNote}`;
