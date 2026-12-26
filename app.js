@@ -1,8 +1,5 @@
 import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
 
-// Paste your Gemini API key from Google AI Studio (works with both AQ. and AIza... keys).
-// Rotate any previously exposed key and restrict by HTTP referrer before deploying.
-const GEMINI_API_KEY = "AQ.Ab8RN6IYWQ80sRGyWRMrPwzb0DeDIMWcVbtCroy4-J320Iw1Pg";
 const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
 const MODEL_FALLBACK_ORDER = [
   "gemini-2.5-flash",
@@ -341,25 +338,19 @@ function analyzeJd(text) {
   return { matchedCore, matchedExposure, forbiddenFound };
 }
 
-async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
+async function callGeminiOnce(model, systemPrompt, userPrompt) {
   let res;
   try {
-    res = await fetch(url, {
+    res = await fetch("/api/tailor", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
-          responseSchema: RESPONSE_SCHEMA,
-        },
+        model,
+        systemPrompt,
+        userPrompt,
+        responseSchema: RESPONSE_SCHEMA,
       }),
     });
   } catch (netErr) {
@@ -388,7 +379,6 @@ async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
 }
 
 async function tailorWithGemini(
-  apiKey,
   preferredModel,
   company,
   role,
@@ -432,7 +422,7 @@ ${pad}`;
   for (const model of models) {
     for (let attempt = 0; attempt <= GEMINI_RETRY_DELAYS_MS.length; attempt++) {
       try {
-        const tailored = await callGeminiOnce(apiKey, model, systemPrompt, userPrompt);
+        const tailored = await callGeminiOnce(model, systemPrompt, userPrompt);
         return { tailored, usedModel: model };
       } catch (err) {
         lastError = err;
@@ -550,16 +540,11 @@ previewBtn.addEventListener("click", async () => {
   previewBtn.textContent = "Generating Preview…";
 
   try {
-    const cleanKey = (GEMINI_API_KEY || "").trim();
-    const hasKey = Boolean(cleanKey) && !cleanKey.includes("REPLACE_WITH_YOUR");
-    const shouldCallGemini = hasKey && (jd.length >= 40 || instructions.length >= 5);
+    const shouldCallGemini = jd.length >= 40 || instructions.length >= 5;
 
-    if (!hasKey) {
-      modeNote = "No API key configured in app.js";
-    } else if (shouldCallGemini) {
+    if (shouldCallGemini) {
       try {
         const { tailored, usedModel } = await tailorWithGemini(
-          cleanKey,
           model,
           company,
           role,
