@@ -1,5 +1,14 @@
 import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.5.5/dist/esm/contrib/all-in-one-lite.mjs";
 
+// Replace with your restricted Gemini API key before deploying.
+const GEMINI_API_KEY = "AQ.Ab8RN6JWfNSf9FxcXRW21IejSfRdGx_Uqw_5ulpOSdOCEsB5_g";
+const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
+const MODEL_FALLBACK_ORDER = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-pro",
+];
+
 $typst.setCompilerInitOptions({
   getModule: () =>
     "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.5.5/pkg/typst_ts_web_compiler_bg.wasm",
@@ -100,7 +109,6 @@ const clearBtn = document.getElementById("clear-btn");
 const companyInput = document.getElementById("company-input");
 const roleInput = document.getElementById("role-input");
 const jdInput = document.getElementById("jd-input");
-const apiKeyInput = document.getElementById("api-key-input");
 const modelSelect = document.getElementById("model-select");
 const auditPanel = document.getElementById("audit-panel");
 const matchedTagsEl = document.getElementById("matched-tags");
@@ -111,10 +119,7 @@ const logMessageEl = document.getElementById("log-message");
 let templateText = "";
 let scratchpadText = "";
 
-apiKeyInput.value = localStorage.getItem("gemini_api_key") || "";
-apiKeyInput.addEventListener("input", () => {
-  localStorage.setItem("gemini_api_key", apiKeyInput.value.trim());
-});
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function init() {
   try {
@@ -200,7 +205,33 @@ function analyzeJd(text) {
   return { matchedCore, matchedExposure, forbiddenFound };
 }
 
-async function tailorWithGemini(apiKey, model, company, role, jd, audit, pad) {
+async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ parts: [{ text: userPrompt }] }],
+      generationConfig: {
+        temperature: 0.15,
+        responseMimeType: "application/json",
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const err = new Error(`Gemini HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  const data = await res.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  return JSON.parse(rawText);
+}
+
+async function tailorWithGemini(apiKey, preferredModel, company, role, jd, audit, pad) {
   const systemPrompt = `You are a strict, zero-hallucination ATS resume tailoring engine for Arvind B S (Backend Engineer with 4+ years of experience at Zoho).
 Rules:
 1. NEVER include any term from FORBIDDEN_TERMS.
@@ -222,26 +253,31 @@ ${jd.slice(0, 8000)}
 Scratchpad:
 ${pad}`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: 0.15,
-        responseMimeType: "application/json",
-      },
-    }),
-  });
+  const models = [preferredModel, ...MODEL_FALLBACK_ORDER.filter((m) => m !== preferredModel)];
+  let lastError = null;
 
-  if (!res.ok) {
-    throw new Error(`Gemini HTTP ${res.status}`);
+  for (const model of models) {
+    for (let attempt = 0; attempt <= GEMINI_RETRY_DELAYS_MS.length; attempt++) {
+      try {
+        const tailored = await callGeminiOnce(apiKey, model, systemPrompt, userPrompt);
+        return { tailored, usedModel: model };
+      } catch (err) {
+        lastError = err;
+        const retryable = err.status === 429 || (err.status >= 500 && err.status < 600) || err instanceof SyntaxError;
+        if (!retryable || attempt === GEMINI_RETRY_DELAYS_MS.length) {
+          break;
+        }
+        const delay = GEMINI_RETRY_DELAYS_MS[attempt];
+        if (logMessageEl) {
+          auditPanel.classList.remove("hidden");
+          logMessageEl.textContent = `Retrying ${model} (${err.message}) in ${delay / 1000}s…`;
+        }
+        await sleep(delay);
+      }
+    }
   }
-  const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  return JSON.parse(rawText);
+
+  throw lastError || new Error("Gemini tailoring failed across all models");
 }
 
 function buildFinalTypst(headline, summary, skillLines, exposureItems, bullets) {
@@ -275,7 +311,6 @@ generateBtn.addEventListener("click", async () => {
   const company = companyInput.value.trim();
   const role = roleInput.value.trim();
   const jd = jdInput.value.trim();
-  const apiKey = apiKeyInput.value.trim();
   const model = modelSelect.value;
 
   const audit = analyzeJd(`${role}\n${jd}`);
@@ -284,26 +319,40 @@ generateBtn.addEventListener("click", async () => {
   let skillLines = [...DEFAULT_SKILL_LINES];
   let exposureItems = [...new Set([...audit.matchedExposure, ...DEFAULT_EXPOSURE])];
   let bullets = [...DEFAULT_BULLETS];
-  let modeNote = "Deterministic verified master build (no API key used)";
+  let modeNote = "Deterministic verified master build (no JD / placeholder key)";
 
   generateBtn.disabled = true;
   generateBtn.textContent = "Compiling PDF…";
 
   try {
-    if (apiKey && jd.length >= 80) {
-      const tailored = await tailorWithGemini(apiKey, model, company, role, jd, audit, scratchpadText);
-      headline = sanitizeLead(tailored.headline, DEFAULT_HEADLINE);
-      summary = sanitizeLead(tailored.summary, DEFAULT_SUMMARY);
-      if (Array.isArray(tailored.skill_lines) && tailored.skill_lines.length === 5) {
-        skillLines = tailored.skill_lines;
+    const hasHardcodedKey = GEMINI_API_KEY && !GEMINI_API_KEY.includes("REPLACE_WITH_YOUR_KEY");
+    if (hasHardcodedKey && jd.length >= 80) {
+      try {
+        const { tailored, usedModel } = await tailorWithGemini(
+          GEMINI_API_KEY,
+          model,
+          company,
+          role,
+          jd,
+          audit,
+          scratchpadText
+        );
+        headline = sanitizeLead(tailored.headline, DEFAULT_HEADLINE);
+        summary = sanitizeLead(tailored.summary, DEFAULT_SUMMARY);
+        if (Array.isArray(tailored.skill_lines) && tailored.skill_lines.length === 5) {
+          skillLines = tailored.skill_lines;
+        }
+        if (Array.isArray(tailored.exposure_items) && tailored.exposure_items.length > 0) {
+          exposureItems = tailored.exposure_items;
+        }
+        if (Array.isArray(tailored.experience_bullets) && tailored.experience_bullets.length === 7) {
+          bullets = tailored.experience_bullets;
+        }
+        modeNote = `Tailored with ${usedModel}`;
+      } catch (llmErr) {
+        console.warn("Gemini retries exhausted; falling back to master build:", llmErr);
+        modeNote = `Fallback master build (${llmErr.message})`;
       }
-      if (Array.isArray(tailored.exposure_items) && tailored.exposure_items.length > 0) {
-        exposureItems = tailored.exposure_items;
-      }
-      if (Array.isArray(tailored.experience_bullets) && tailored.experience_bullets.length === 7) {
-        bullets = tailored.experience_bullets;
-      }
-      modeNote = `Tailored with ${model}`;
     }
 
     for (const bad of audit.forbiddenFound) {
