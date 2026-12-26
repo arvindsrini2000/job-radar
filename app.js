@@ -2,9 +2,8 @@ import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/co
 
 const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
 const MODEL_FALLBACK_ORDER = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-pro",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
 ];
 
 $typst.setCompilerInitOptions({
@@ -198,7 +197,7 @@ function getCacheKey() {
     roleInput.value.trim(),
     jdInput.value.trim(),
     instructionsInput.value.trim(),
-    modelSelect ? modelSelect.value : "gemini-2.5-flash",
+    modelSelect ? modelSelect.value : "gemini-3.5-flash-lite",
   ]);
 }
 
@@ -519,7 +518,7 @@ previewBtn.addEventListener("click", async () => {
   const role = roleInput.value.trim();
   const jd = jdInput.value.trim();
   const instructions = instructionsInput.value.trim();
-  const model = modelSelect ? modelSelect.value : "gemini-2.5-flash";
+  const model = modelSelect ? modelSelect.value : "gemini-3.5-flash-lite";
 
   const audit = analyzeJd(`${role}\n${jd}`);
   let headline = DEFAULT_HEADLINE;
