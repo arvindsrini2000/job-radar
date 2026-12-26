@@ -11,7 +11,7 @@
     <header class="top-bar">
       <div>
         <h1>JD Resume Builder</h1>
-        <p class="subtitle">Paste a Job Description • Zero-Hallucination Guardrails • Instant 1-Page PDF</p>
+        <p class="subtitle">Paste a Job Description • Custom Instructions • Live Preview • Instant 1-Page PDF</p>
       </div>
       <span id="status-badge" class="badge">Loading Typst WASM…</span>
     </header>
@@ -20,7 +20,7 @@
       <div class="grid-2">
         <label class="field">
           <span>Company Name</span>
-          <input id="company-input" type="text" placeholder="e.g., Rippling, Wayfair, Intuit" />
+          <input id="company-input" type="text" placeholder="e.g., Zeta Global, Rippling, Intuit" />
         </label>
         <label class="field">
           <span>Target Role Title</span>
@@ -32,13 +32,22 @@
         <span>Job Description</span>
         <textarea
           id="jd-input"
-          rows="11"
+          rows="9"
           placeholder="Paste the full job description here..."
         ></textarea>
       </label>
 
+      <label class="field">
+        <span>Custom Instructions / Rewrite Bot (Optional)</span>
+        <textarea
+          id="instructions-input"
+          rows="4"
+          placeholder="e.g., Emphasize HDFS/Spark audit pipeline at the top. Reconstruct the Enterprise RAG Knowledge Engine project to focus on streaming latency & pgvector metadata filtering. Keep tone concise for a data-platform role."
+        ></textarea>
+      </label>
+
       <details class="advanced">
-        <summary>Gemini Tailoring Settings (Uses built-in key with automatic retries)</summary>
+        <summary>Gemini Tailoring Settings</summary>
         <div class="grid-2 mt-2">
           <label class="field">
             <span>Primary Model</span>
@@ -49,20 +58,24 @@
             </select>
           </label>
           <div class="field">
-            <span>Auth Mode</span>
-            <input type="text" value="Hardcoded client key (auto-retry + fallback)" readonly />
+            <span>Cache Status</span>
+            <input id="cache-status" type="text" value="No cached build for current inputs" readonly />
           </div>
         </div>
       </details>
 
       <div class="actions">
-        <button id="generate-btn" class="btn-primary" disabled>Generate &amp; Download PDF</button>
+        <button id="preview-btn" class="btn-primary" disabled>Generate &amp; Preview</button>
+        <button id="download-btn" class="btn-success" disabled>Download Verified PDF</button>
         <button id="clear-btn" class="btn-secondary" type="button">Clear</button>
       </div>
     </section>
 
     <section id="audit-panel" class="card hidden">
-      <h2>Keyword &amp; Guardrail Audit</h2>
+      <div class="panel-header">
+        <h2>Keyword &amp; Guardrail Audit</h2>
+        <span id="mode-badge" class="badge small">—</span>
+      </div>
       <div class="audit-row">
         <strong>Matched Core &amp; Exposure:</strong>
         <span id="matched-tags">None</span>
@@ -76,6 +89,14 @@
         <span id="headline-preview">—</span>
       </div>
       <p id="log-message" class="log"></p>
+    </section>
+
+    <section id="preview-panel" class="card hidden">
+      <div class="panel-header">
+        <h2>Live PDF Preview (Verify Before Downloading)</h2>
+        <span id="preview-filename" class="muted-label">—</span>
+      </div>
+      <iframe id="pdf-preview" title="Tailored Resume Preview"></iframe>
     </section>
   </main>
 
