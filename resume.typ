@@ -4,7 +4,7 @@
 )
 
 #set text(
-  font: ("Helvetica Neue", "Inter", "Arial"),
+  font: ("Inter", "Roboto", "Arial"),
   size: 8.8pt,
   fill: rgb("#1F2937"),
 )
