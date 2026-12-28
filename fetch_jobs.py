@@ -33,10 +33,22 @@ BUILD_DIR = BASE_DIR / ".build"
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-# 7 days for direct ATS portals (Google Sheet deduplicates already-seen URLs)
-DIRECT_CAREER_MAX_AGE_HOURS = 168
+# 30-day window for direct ATS portals & broader boards (Sheet deduplicates by career portal URL)
+DIRECT_CAREER_MAX_AGE_DAYS = 30
+BOARD_MAX_AGE_DAYS = 30
 STRICT_REQUIRE_EXPLICIT_YOE = True
 MAX_LINKEDIN_JD_FETCHES_PER_RUN = 18
+
+DEFAULT_PROJECTS = [
+    (
+        "Second Brain RAG — Semantic Note Knowledge Engine",
+        "https://github.com/arvindsrini2000/second-brain-rag",
+        [
+            "Built a note-taking RAG engine using Java, Spring Boot, LangChain4j, PostgreSQL (pgvector), and Docker, enabling semantic search and streaming AI chat over past notes.",
+            "Implemented CommonMark AST Markdown chunking, PDF parsing, and sliding-window chat memory with word-by-word SSE streaming.",
+        ],
+    ),
+]
 
 # ==============================================================================
 # 1. DIRECT CAREER SITE SLUGS (Greenhouse, Lever, Ashby, SmartRecruiters, Workday, Eightfold)
@@ -77,7 +89,7 @@ GREENHOUSE_BOARDS = {
     "Abnormal AI": "abnormal",
     "Cloudflare": "cloudflare",
     "Safe Security": "safesecurity",
-    # High-Growth Series A–C AI, SaaS & DevTools Startups
+    # High-Growth Series A–C AI, SaaS & DevTools Startups (BLR / Chennai / Remote)
     "Atomicwork": "atomicwork",
     "DevRev": "devrev",
     "Emergence AI": "emergenceai",
@@ -110,6 +122,16 @@ GREENHOUSE_BOARDS = {
     "Contentstack": "contentstack",
     "Gupshup": "gupshup",
     "project44": "project44",
+    "UnifyApps": "unifyapps",
+    "Portkey": "portkey",
+    "Qure.ai": "qureai",
+    "Innovaccer": "innovaccer",
+    "Cropin": "cropin",
+    "SatSure": "satsure",
+    "Netradyne": "netradyne",
+    "Detect Technologies": "detecttechnologies",
+    "Gnani.ai": "gnaniai",
+    "CoRover": "corover",
     # FinTech, Quant & Global Consumer Internet
     "Tower Research Capital": "towerresearchcapital",
     "OpenFX": "openfx",
@@ -163,6 +185,8 @@ LEVER_BOARDS = {
     "Exotel": "exotel",
     "LeadSquared": "leadsquared",
     "Hasura": "hasura",
+    "Perfios": "perfios",
+    "HyperVerge": "hyperverge",
 }
 
 ASHBY_BOARDS = {
@@ -223,13 +247,20 @@ ASHBY_BOARDS = {
     "ElevenLabs": "elevenlabs",
     "Crusoe": "crusoe",
     "Zapier": "zapier",
-    # Added from 2026 Series A–C Bengaluru/India search
+    # Added from 2026 Series A–C Bengaluru/Chennai/Remote search
     "Hinge Health": "hinge-health",
     "Emergent": "emergent",
     "Simplismart": "simplismart",
     "Ringg AI": "ringg-ai",
     "RapidCanvas": "rapidcanvas",
     "Nava (Kluisz)": "nava",
+    "Krutrim": "krutrim",
+    "Neysa": "neysa",
+    "Rocket": "rocket",
+    "SpeakX": "speakx",
+    "Seekho": "seekho",
+    "Genloop": "genloop",
+    "Shodh AI": "shodhai",
 }
 
 SMARTRECRUITERS_BOARDS = {
@@ -320,6 +351,11 @@ COMPANY_STAGE_MAP = {
     "gobblecube": "Startup (Series A)",
     "sahi": "Startup (Series A)",
     "wizcommerce": "Startup (Series A)",
+    "portkey": "Startup (Series A)",
+    "genloop": "Startup (Series A)",
+    "shodh ai": "Startup (Series A)",
+    "gnani.ai": "Startup (Series A)",
+    "corover": "Startup (Series A)",
     # Series B Startups
     "sarvam ai": "Startup (Series B / Unicorn)",
     "sarvam": "Startup (Series B / Unicorn)",
@@ -352,6 +388,9 @@ COMPANY_STAGE_MAP = {
     "eltropy": "Startup (Series B)",
     "novo": "Startup (Series B)",
     "zolve": "Startup (Series B)",
+    "unifyapps": "Startup (Series B)",
+    "speakx": "Startup (Series B)",
+    "seekho": "Startup (Series B)",
     # Series C+ / Late-Stage Startups
     "emergent": "Startup (Series C+ / Unicorn)",
     "rocketlane": "Startup (Series C+)",
@@ -416,6 +455,12 @@ COMPANY_STAGE_MAP = {
     "perfios": "Startup (Series C+)",
     "zeta": "Startup (Series C+)",
     "hinge health": "Startup (Series C+)",
+    "qure.ai": "Startup (Series C+)",
+    "innovaccer": "Startup (Series C+)",
+    "cropin": "Startup (Series C+)",
+    "satsure": "Startup (Series C+)",
+    "netradyne": "Startup (Series C+)",
+    "detect technologies": "Startup (Series C+)",
     # Growth / Unicorn Startups
     "glean": "Startup (Growth)",
     "rippling": "Startup (Growth)",
@@ -449,11 +494,9 @@ COMPANY_STAGE_MAP = {
     "figma": "Startup (Growth)",
 }
 
-
 # Approximate India SDE-2 / Mid-Senior (4–5 yrs) TC market benchmarks used ONLY when
 # a posting does not publish explicit compensation in its ATS payload or JD text.
 COMPANY_CTC_MAP = {
-    # Tier-1 Global / High-Comp AI & Infra (4–5 yrs India TC)
     "databricks": "~₹50L–₹75L [Est.]",
     "stripe": "~₹50L–₹75L [Est.]",
     "google": "~₹48L–₹70L [Est.]",
@@ -478,7 +521,6 @@ COMPANY_CTC_MAP = {
     "d.e. shaw": "~₹45L–₹65L [Est.]",
     "de shaw": "~₹45L–₹65L [Est.]",
     "arcesium": "~₹40L–₹58L [Est.]",
-    # High-Paying Product, Global SaaS & Funded Startups (4–5 yrs India)
     "atlassian": "~₹42L–₹60L [Est.]",
     "amazon": "~₹40L–₹58L [Est.]",
     "microsoft": "~₹38L–₹55L [Est.]",
@@ -561,7 +603,6 @@ STAGE_CTC_FALLBACK = {
 }
 
 APPROVED_PRODUCT_COMPANIES = {
-    # Big Tech, Cloud, Hardware & Enterprise Product
     "amazon", "microsoft", "google", "apple", "meta", "netflix", "uber",
     "linkedin", "salesforce", "servicenow", "adobe", "oracle", "cisco",
     "nvidia", "qualcomm", "vmware", "broadcom", "netapp", "splunk",
@@ -574,7 +615,6 @@ APPROVED_PRODUCT_COMPANIES = {
     "s&p global", "snap", "snapchat", "twitter", "x corp", "disney+ hotstar",
     "hotstar", "media.net", "directi", "bookmyshow", "cambridge mobile telematics",
     "zeta global",
-    # FinTech, Banking & Quant
     "paypal", "intuit", "stripe", "phonepe", "razorpay", "cred", "groww",
     "zerodha", "visa", "mastercard", "american express", "goldman sachs",
     "morgan stanley", "jpmorgan", "jpmorganchase", "wells fargo", "fidelity",
@@ -587,14 +627,12 @@ APPROVED_PRODUCT_COMPANIES = {
     "coinbase", "robinhood", "apexx", "youtrip", "zeta", "perfios", "navis",
     "wayfair", "finbox", "decentro", "openfx", "tide", "eltropy", "aspora",
     "bjak", "novo", "zolve", "rezolv", "sahi",
-    # Consumer Internet & E-Commerce
     "flipkart", "myntra", "swiggy", "zomato", "zepto", "blinkit", "meesho",
     "grab", "gojek", "ola", "makemytrip", "booking.com", "expedia", "agoda",
     "coupang", "airbnb", "walmart", "walmart global tech", "target", "tesco",
     "lowe's", "lowes", "udaan", "porter", "rapido", "ather energy",
     "urban company", "lenskart", "nykaa", "sharechat", "inmobi", "glance",
     "dailyhunt", "dream11", "games24x7", "skillz",
-    # SaaS, Data, Security, AI & Series A–C Startups
     "atlassian", "databricks", "confluent", "rubrik", "cohesity", "nutanix",
     "palo alto networks", "crowdstrike", "zscaler", "okta", "sailpoint",
     "cyberark", "proofpoint", "ping identity", "netskope", "sentinelone",
@@ -610,7 +648,6 @@ APPROVED_PRODUCT_COMPANIES = {
     "cohere", "anthropic", "openai", "scale ai", "guidewire", "athenahealth",
     "optum", "philips", "siemens healthineers", "ge healthcare", "nielsen",
     "acceldata", "exotel", "epsilon", "sabre", "amadeus", "project44",
-    # Expanded Verified Series A–C Startups (incl. 2026 Bengaluru/India additions)
     "aiprise", "oscilar", "level ai", "signoz", "atlan", "lyric", "coderabbit",
     "lyzr", "rox", "granica", "broccoli", "smallest", "avoca", "coram ai",
     "refold ai", "outmarket", "certa", "spotdraft", "bureau",
@@ -625,6 +662,8 @@ APPROVED_PRODUCT_COMPANIES = {
     "yipitdata", "langchain", "cognition", "oodle", "wizcommerce", "gobblecube",
     "moveinsync", "emergent", "ringg ai", "nava", "kluisz", "rapidcanvas",
     "hinge health", "onfinance ai", "capillary", "alma", "johnaic", "different",
+    "unifyapps", "portkey", "qure.ai", "innovaccer", "cropin", "satsure",
+    "netradyne", "detect technologies", "gnani.ai", "corover", "genloop", "shodh ai",
 }
 
 HARD_BLOCK_TERMS = [
@@ -633,7 +672,6 @@ HARD_BLOCK_TERMS = [
     "talent solutions", "hr services", "hiring partner", "headhunters",
     "global solutions", "global services", "it services", "outsourcing",
     "infotech", "bpo", "kpo",
-    # Service-based, IT outsourcing & consulting firms omitted
     "tcs", "tata consultancy", "infosys", "wipro", "cognizant", "accenture",
     "capgemini", "hcl", "deloitte", "ey", "ernst & young", "pwc", "kpmg",
     "mindtree", "lti", "ltimindtree", "tech mahindra", "genpact", "mphasis",
@@ -645,7 +683,6 @@ HARD_BLOCK_TERMS = [
     "nagarro", "emids", "brillio", "fractal", "mu sigma", "tata elxsi",
     "l&t technology", "ltts", "kpit", "quest global", "altran",
     "sutherland", "teleperformance", "concentrix", "wns", "exl service",
-    # Recruitment / staffing / IT services / consulting firms caught in live runs
     "talent management", "talent partners", "talent hub", "staffing agency",
     "recruitment agency", "employment services", "workforce solutions",
     "managed services", "digital transformation", "system integrator",
@@ -659,14 +696,12 @@ HARD_BLOCK_TERMS = [
     "kforce", "experis", "modis", "akkodis", "synechron", "citiustech",
     "harman connected", "cybage", "softura", "trigent", "valuelabs",
     "yash technologies", "mastek", "saksoft", "niit",
-    # Anonymous recruiter/client listings & partner-name hijacks
     "confidential", "leading client", "reputed client", "undisclosed",
     "naukri assist", "multiple clients", "client payroll",
     "gold partner", "silver partner", "platinum partner", "premier partner",
     "solutions partner", "cloud partner", "delivery partner",
     "certified partner", "partner network", "partner solutions",
     "enterprise services", "shared services",
-    # Additional verified IT services, consulting, ER&D & staffing firms (BLR/Chennai)
     "atos", "eviden", "cgi", "sopra steria", "hashedin", "neudesic",
     "altimetrik", "encora", "globallogic", "prodapt", "photon",
     "aspire systems", "movate", "css corp", "indium", "quantiphi",
@@ -679,18 +714,15 @@ HARD_BLOCK_TERMS = [
 ]
 
 SKIP_TITLE_TERMS = [
-    # Junior / Entry
     "intern", "internship", "fresher", "trainee", "junior", "entry level",
     "new grad", "graduate engineer", "associate software", "sde-1", "sde 1",
     "sde i ", "swe-1", "swe 1", "swe i ", "engineer 1", "engineer i ",
-    # Over-senior (7+ yrs typically)
     "staff", "senior staff", "principal", "distinguished", "fellow",
     "architect", "director", "vp ", "vice president", "head of",
     "engineering manager", "tech lead", "team lead", "lead engineer",
     "lead software engineer", "lead developer",
     "sde-4", "sde 4", "sde iv", "swe iv", "swe 4", "mts 3", "mts iii",
     "smts", "lmts", "pmts",
-    # Non-backend / wrong stack
     "frontend", "front-end", "full stack", "fullstack", "full-stack",
     "react", "angular", "ui/ux", "ios", "android", "flutter",
     "qa", "quality assurance", "sdet", "automation test", "manual test",
@@ -729,7 +761,6 @@ US_WORK_AUTH_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Blocks IT services, consulting, staffing & recruitment agencies on unlisted Naukri/Indeed/Glassdoor/Instahyre roles
 SERVICE_INDUSTRY_BLOCK_RE = re.compile(
     r"\b(?:"
     r"it services|information technology\s*(?:&|and)\s*services|"
@@ -741,7 +772,6 @@ SERVICE_INDUSTRY_BLOCK_RE = re.compile(
     re.IGNORECASE,
 )
 
-# High-precision agency/contract signals safe to run even when an agency borrows a Big Tech name
 AGENCY_CONTRACT_JD_RE = re.compile(
     r"\b(?:"
     r"third[- ]party\s+payroll|"
@@ -762,7 +792,6 @@ AGENCY_CONTRACT_JD_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Broader consulting / IT services / ER&D / delivery-center signals for unlisted companies only
 SERVICE_JD_BLOCK_RE = re.compile(
     r"\b(?:"
     r"it\s+services\s*(?:&|and)\s*consulting|"
@@ -798,11 +827,8 @@ BAD_JOB_TYPE_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Extracts YoE ranges embedded inside Naukri URL slugs, e.g. "...-bengaluru-5-to-10-years-221226502979"
 NAUKRI_URL_EXP_RE = re.compile(r"-(\d{1,2})-to-(\d{1,2})-years?-", re.IGNORECASE)
 
-
-# Detects funded startups discovered organically on Naukri / Instahyre / Indeed / Glassdoor / LinkedIn
 STARTUP_SERIES_A_RE = re.compile(r"\b(?:series\s*a\b|seed[- ]?(?:stage|funded)\b|y\s*combinator\b|\byc\s*[wsf]\d{2}\b)", re.IGNORECASE)
 STARTUP_SERIES_B_RE = re.compile(r"\bseries\s*b\b", re.IGNORECASE)
 STARTUP_SERIES_C_RE = re.compile(r"\bseries\s*[c-f]\b", re.IGNORECASE)
@@ -829,9 +855,10 @@ SEARCHES = [
     ("AI Platform Backend Engineer", "Bengaluru"),
     ("Apache Spark Java Backend", "Bengaluru"),
     ("Distributed Systems Engineer Java", "Bengaluru"),
+    ("Startup Backend Engineer Java", "Bengaluru"),
+    ("Startup Backend Engineer Java", "Chennai"),
 ]
 
-# Instahyre public search configurations (skills + locations)
 INSTAHYRE_QUERIES = [
     ("Java", "Bangalore"),
     ("Java", "Chennai"),
@@ -872,19 +899,16 @@ COMPILED_PATTERNS = {
     for kw, weight in KEYWORD_WEIGHTS.items()
 }
 
-# Strip common non-requirement phrases like "20+ years in business" or "10 years ago"
 NOISE_YOE_RE = re.compile(
     r"\b\d{1,2}\s*\+?\s*(?:years?|yrs?)\s+(?:ago\b|(?:of\s+)?(?:history|experience in business|in the industry|serving|operating|strong track record)\b)",
     re.IGNORECASE,
 )
 
-# Matches: "3-5 years", "4 to 6 yrs", "3–6+ years"
 RANGE_EXP_RE = re.compile(
     r"\b(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
 
-# Matches: "4+ years", "minimum 5 years", "at least 6 yrs", "5 years of experience"
 SINGLE_EXP_RE = re.compile(
     r"\b(?:"
     r"(?:minimum|min\.?|at least|requires?|requiring|with|have)\s+(\d{1,2})\s*\+?\s*(?:years?|yrs?)"
@@ -894,13 +918,11 @@ SINGLE_EXP_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Catch phrasings like "6 years building", "7 years designing", "8+ years leading"
 LOOSE_SENIOR_RE = re.compile(
     r"\b([6-9]|[1-2]\d)\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
 
-# Prose CTC regexes (INR LPA / Lakhs / full INR figures)
 INR_LPA_RANGE_RE = re.compile(
     r"(?:₹|rs\.?|inr)?\s*(\d{1,2}(?:\.\d)?)\s*(?:l|lac|lacs|lakh|lakhs|lpa)?\s*(?:-|–|—|to)\s*(?:₹|rs\.?|inr)?\s*(\d{1,2}(?:\.\d)?)\s*(?:lpa|lakhs?|lacs?|l\b)",
     re.IGNORECASE,
@@ -1029,7 +1051,20 @@ NON-NEGOTIABLE RULES:
 # 3. HELPER FUNCTIONS
 # ==============================================================================
 def normalize_url(url: str) -> str:
-    return (url or "").split("?")[0].rstrip("/").strip()
+    """Canonicalize a career portal URL for deduplication (strips query/fragment/trailing slash)."""
+    raw = (url or "").strip()
+    if not raw:
+        return ""
+    raw = raw.split("#", 1)[0].split("?", 1)[0].rstrip("/").lower()
+    raw = re.sub(r"^https?://(www\.)?", "", raw)
+    return raw
+
+
+def job_dedup_key(item: dict) -> str:
+    norm = normalize_url(item.get("url", ""))
+    if norm:
+        return f"url:{norm}"
+    return f"fallback:{(item.get('company') or '').lower().strip()}|{(item.get('title') or '').lower().strip()}"
 
 
 def strip_html(raw: str) -> str:
@@ -1061,6 +1096,23 @@ def format_bullet(raw_bullet: str) -> str:
         lead, rest = clean.split(":", 1)
         return f"- *{lead.strip()}:* {rest.strip()}"
     return f"- {clean}"
+
+
+def format_projects_block(projects: list[tuple[str, str, list[str]]]) -> str:
+    blocks = []
+    for title, url, bullets in projects:
+        link_label = url.replace("https://", "")
+        header = (
+            f"#grid(\n"
+            f"  columns: (1fr, auto),\n"
+            f"  align: (left, right),\n"
+            f"  [*{escape_typst(title)}*],\n"
+            f'  [#link("{url}")[{escape_typst(link_label)}]],\n'
+            f")"
+        )
+        bullet_lines = "\n".join(f"- {escape_typst(b)}" for b in bullets)
+        blocks.append(f"{header}\n#v(1pt)\n{bullet_lines}")
+    return "\n#v(3pt)\n".join(blocks)
 
 
 def build_linkedin_search_links(company: str) -> tuple[str, str, str]:
@@ -1399,6 +1451,7 @@ def score_role(
     approx_ctc = resolve_approx_ctc(company, company_type, desc, posted_ctc)
     seen = set()
     unique_matched = [m for m in matched if not (m in seen or seen.add(m))]
+    clean_url = (url or "").split("?")[0].rstrip("/").strip()
     return {
         "score": score,
         "company": company,
@@ -1409,7 +1462,7 @@ def score_role(
         "location": loc,
         "exp": exp_label,
         "tags": unique_matched[:6],
-        "url": normalize_url(url),
+        "url": clean_url,
         "source": source,
         "desc": desc.strip(),
         "exp_field": exp_field,
@@ -1437,14 +1490,7 @@ def fetch_greenhouse(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 dt = datetime.fromisoformat(updated.replace("Z", "+00:00"))
                 if dt < cutoff:
                     continue
-            scored = score_role(
-                company,
-                title,
-                loc,
-                desc,
-                job.get("absolute_url", ""),
-                "Direct Career",
-            )
+            scored = score_role(company, title, loc, desc, job.get("absolute_url", ""), "Direct Career")
             if scored:
                 hits.append(scored)
     except Exception:
@@ -1491,15 +1537,7 @@ def fetch_lever(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 raw_summary=job.get("salaryDescriptionPlain") or "",
             )
             display_loc = f"{loc} (Remote)" if workplace == "remote" and "remote" not in loc.lower() else (loc or "Remote")
-            scored = score_role(
-                company,
-                title,
-                display_loc,
-                desc,
-                job.get("hostedUrl", ""),
-                "Direct Career",
-                posted_ctc=posted_ctc,
-            )
+            scored = score_role(company, title, display_loc, desc, job.get("hostedUrl", ""), "Direct Career", posted_ctc=posted_ctc)
             if scored:
                 hits.append(scored)
     except Exception:
@@ -1527,19 +1565,9 @@ def fetch_ashby(company: str, slug: str, cutoff: datetime) -> list[dict]:
                 if dt < cutoff:
                     continue
             comp_obj = job.get("compensation") or {}
-            posted_ctc = format_structured_salary(
-                raw_summary=comp_obj.get("compensationTierSummary") or ""
-            )
+            posted_ctc = format_structured_salary(raw_summary=comp_obj.get("compensationTierSummary") or "")
             display_loc = f"{loc} (Remote)" if is_remote and "remote" not in loc.lower() else (loc or "Remote")
-            scored = score_role(
-                company,
-                title,
-                display_loc,
-                desc,
-                job.get("jobUrl", ""),
-                "Direct Career",
-                posted_ctc=posted_ctc,
-            )
+            scored = score_role(company, title, display_loc, desc, job.get("jobUrl", ""), "Direct Career", posted_ctc=posted_ctc)
             if scored:
                 hits.append(scored)
     except Exception:
@@ -1639,7 +1667,6 @@ def fetch_workday(company: str, tenant: str, wd_cluster: str, site: str) -> list
 
 
 def fetch_eightfold(company: str, base_url: str, domain: str, cutoff: datetime) -> list[dict]:
-    """Queries Eightfold AI public career search API (e.g., American Express)."""
     hits = []
     seen_ids = set()
     headers = {
@@ -1688,7 +1715,6 @@ def fetch_eightfold(company: str, base_url: str, domain: str, cutoff: datetime) 
 
 
 def fetch_amazon_jobs(cutoff: datetime) -> list[dict]:
-    """Queries Amazon's public jobs search JSON API for Bengaluru & Chennai backend/Java roles."""
     hits = []
     seen_paths = set()
     url = "https://www.amazon.jobs/en/search.json"
@@ -1735,7 +1761,7 @@ def fetch_amazon_jobs(cutoff: datetime) -> list[dict]:
 
 
 def fetch_all_direct_careers() -> list[dict]:
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=DIRECT_CAREER_MAX_AGE_HOURS)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=DIRECT_CAREER_MAX_AGE_DAYS)
     results = []
     with ThreadPoolExecutor(max_workers=20) as pool:
         futures = []
@@ -1853,7 +1879,7 @@ def fetch_instahyre_jobs() -> list[dict]:
                     title,
                     loc_str,
                     combined_desc,
-                    norm_url,
+                    pub_url,
                     "Instahyre",
                     exp_field=exp_field,
                     min_desc_score=min_score,
@@ -1877,6 +1903,7 @@ def fetch_allowlisted_boards() -> list[dict]:
         (["glassdoor"], True, True),
         (["linkedin"], False, False),
     ]
+    hours_old = BOARD_MAX_AGE_DAYS * 24
     for sites, get_desc, is_india_board in board_configs:
         for term, loc in SEARCHES:
             try:
@@ -1885,7 +1912,7 @@ def fetch_allowlisted_boards() -> list[dict]:
                     "search_term": term,
                     "location": loc,
                     "results_wanted": 30,
-                    "hours_old": 72,
+                    "hours_old": hours_old,
                     "fetch_description": get_desc,
                 }
                 if sites[0] in ("indeed", "glassdoor"):
@@ -1956,7 +1983,6 @@ def fetch_allowlisted_boards() -> list[dict]:
                 min_score = 8
 
         display_loc = f"{loc} (Remote)" if is_remote_col and "remote" not in loc.lower() else (loc or "Remote (India)")
-
         posted_ctc = format_structured_salary(
             min_val=row.get("min_amount"),
             max_val=row.get("max_amount"),
@@ -2028,10 +2054,8 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
             time.sleep(2.5)
             if full_desc:
                 if is_agency_contract_post(full_desc):
-                    print(f"Dropped after LinkedIn agency/contract check: {item['company']} — {item['title']}")
                     continue
                 if not is_target_location(item["location"], full_desc, is_india_board=True, title=item["title"]):
-                    print(f"Dropped after full LinkedIn location check: {item['company']} — {item['title']}")
                     continue
                 re_scored = score_role(
                     item["company"],
@@ -2044,10 +2068,8 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
                     skip_yoe_check=False,
                     posted_ctc=item.get("posted_ctc", ""),
                 )
-                if not re_scored:
-                    print(f"Dropped after full LinkedIn JD check: {item['company']} — {item['title']}")
-                    continue
-                enriched.append(re_scored)
+                if re_scored:
+                    enriched.append(re_scored)
             else:
                 if not STRICT_REQUIRE_EXPLICIT_YOE:
                     enriched.append(item)
@@ -2060,21 +2082,18 @@ def enrich_linkedin_jobs(jobs: list[dict]) -> list[dict]:
 # 5. DETERMINISTIC KEYWORD AUDIT + GEMINI RESUME COMPILER
 # ==============================================================================
 def analyze_jd_keywords(jd_text: str) -> tuple[list[str], list[str], list[str]]:
-    matched_core = []
-    for canonical, (_, patterns) in CORE_VERIFIED_SKILLS.items():
-        if any(re.search(pat, jd_text, re.IGNORECASE) for pat in patterns):
-            matched_core.append(canonical)
-
-    matched_exposure = []
-    for canonical, patterns in EXPOSURE_VERIFIED_SKILLS.items():
-        if any(re.search(pat, jd_text, re.IGNORECASE) for pat in patterns):
-            matched_exposure.append(canonical)
-
-    forbidden_found = []
-    for term, pat in COMMON_UNVERIFIED_TERMS.items():
-        if re.search(pat, jd_text, re.IGNORECASE):
-            forbidden_found.append(term)
-
+    matched_core = [
+        canonical for canonical, (_, patterns) in CORE_VERIFIED_SKILLS.items()
+        if any(re.search(pat, jd_text, re.IGNORECASE) for pat in patterns)
+    ]
+    matched_exposure = [
+        canonical for canonical, patterns in EXPOSURE_VERIFIED_SKILLS.items()
+        if any(re.search(pat, jd_text, re.IGNORECASE) for pat in patterns)
+    ]
+    forbidden_found = [
+        term for term, pat in COMMON_UNVERIFIED_TERMS.items()
+        if re.search(pat, jd_text, re.IGNORECASE)
+    ]
     return matched_core, matched_exposure, forbidden_found
 
 
@@ -2185,11 +2204,7 @@ def enforce_verified_content(
             if item not in categorized[cat]:
                 categorized[cat].append(item)
 
-    clean_skill_lines = [
-        f"{cat}: {', '.join(items)}"
-        for cat, items in categorized.items()
-        if items
-    ]
+    clean_skill_lines = [f"{cat}: {', '.join(items)}" for cat, items in categorized.items() if items]
 
     clean_exposure: list[str] = []
     for item in matched_exposure + raw_exposure + DEFAULT_EXPOSURE:
@@ -2210,12 +2225,14 @@ def compile_resume_pdf(
     skill_lines: list[str],
     exposure_items: list[str],
     bullets: list[str],
+    projects: list[tuple[str, str, list[str]]] = DEFAULT_PROJECTS,
 ) -> bool:
     skills_rendered = " \\\n  ".join(
         [format_skill_line(line) for line in skill_lines]
         + [f"*Exposure to:* {escape_typst(', '.join(exposure_items))}"]
     )
     bullets_rendered = "\n".join(format_bullet(b) for b in bullets)
+    projects_rendered = format_projects_block(projects)
 
     final_typ = (
         template_text
@@ -2223,6 +2240,7 @@ def compile_resume_pdf(
         .replace("{{SUMMARY}}", escape_typst(summary))
         .replace("{{SKILLS_BLOCK}}", skills_rendered)
         .replace("{{EXPERIENCE_BULLETS}}", bullets_rendered)
+        .replace("{{PROJECTS_BLOCK}}", projects_rendered)
     )
 
     BUILD_DIR.mkdir(exist_ok=True)
@@ -2362,10 +2380,10 @@ def filter_unseen_jobs(ranked_jobs: list[dict]):
             for u in worksheet.col_values(job_link_col)[1:]
             if u and u.strip()
         }
-        print(f"Google Sheets connected ({len(existing_links)} existing rows in Applications).")
+        print(f"Google Sheets connected ({len(existing_links)} existing portal links in Applications).")
         unseen = [
             item for item in ranked_jobs
-            if item["url"] and normalize_url(item["url"]) not in existing_links
+            if item.get("url") and normalize_url(item["url"]) not in existing_links
         ]
         return worksheet, unseen
     except Exception as e:
@@ -2466,9 +2484,10 @@ def main():
     instahyre_hits = fetch_instahyre_jobs()
     board_hits = fetch_allowlisted_boards()
 
-    combined = {}
+    # Deduplicate strictly by normalized career portal link (with fallback if URL missing)
+    combined: dict[str, dict] = {}
     for item in direct_hits + instahyre_hits + board_hits:
-        key = (item["company"].lower(), item["title"].lower())
+        key = job_dedup_key(item)
         if key not in combined or item["source"] == "Direct Career":
             combined[key] = item
 
@@ -2492,7 +2511,7 @@ def main():
     new_jobs = enrich_linkedin_jobs(unseen_jobs)
 
     if not new_jobs:
-        send_telegram_message("No new unseen Startup or Product Backend roles (BLR / Chennai / Remote, 3–5+ yrs) today.")
+        send_telegram_message("No new unseen Startup or Product Backend roles (last 30d, BLR / Chennai / Remote, 3–5+ yrs) today.")
         return
 
     gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
