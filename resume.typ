@@ -4,8 +4,8 @@
 )
 
 #set text(
-  font: ("Inter", "Roboto", "Arial"),
-  size: 8.8pt,
+  font: ("Inter", "Liberation Sans", "DejaVu Sans"),
+  size: 8.5pt,
   fill: rgb("#1F2937"),
 )
 
