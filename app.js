@@ -1,4 +1,5 @@
 import { $typst } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
+import { preloadFontAssets } from "https://esm.sh/@myriaddreamin/typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.mjs";
 
 const GEMINI_RETRY_DELAYS_MS = [1000, 2500, 5000];
 const MODEL_FALLBACK_ORDER = [
@@ -10,13 +11,13 @@ $typst.setCompilerInitOptions({
   getModule: () =>
     "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
   beforeBuild: [
-    async () => {
-      return [
-        "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-400-normal.woff2",
-        "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-600-normal.woff2",
-        "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-700-normal.woff2",
-      ];
-    },
+    preloadFontAssets({
+      assets: [
+        "./fonts/Inter-Regular.ttf",
+        "./fonts/Inter-Medium.ttf",
+        "./fonts/Inter-Bold.ttf",
+      ],
+    }),
   ],
 });
 
