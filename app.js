@@ -9,6 +9,15 @@ const MODEL_FALLBACK_ORDER = [
 $typst.setCompilerInitOptions({
   getModule: () =>
     "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
+  beforeBuild: [
+    async () => {
+      return [
+        "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-400-normal.woff2",
+        "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-600-normal.woff2",
+        "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-700-normal.woff2",
+      ];
+    },
+  ],
 });
 
 $typst.setRendererInitOptions({
@@ -91,7 +100,7 @@ const DEFAULT_EXPOSURE = [
 ];
 
 const DEFAULT_BULLETS = [
-  "Mission-Critical Centralized Authorization Architecture: Drive technical design for a unified RBAC system serving as a security-critical access control gateway. Leveraged Hexagonal Architecture and CQRS to decouple backend logic and optimize read-heavy evaluations, and currently designing the caching and indexing layer using Zookie-based versioning, invalidation strategies, and Leopard indexing for complex enterprise scenarios.",
+  "Mission-Critical Centralized Authorization Architecture: Drive technical design for a unified RBAC system serving as a security-critical access control gateway. Leveraged Hexagonal Architecture and CQRS to decouple backend logic and optimize read-heavy evaluations, and currently designing the caching and indexing layer using Zookie-based versioning, invalidation strategies, and Leopard indexing for complex enterprise scenarios, with gRPC for low-latency service-to-service communication.",
   "Server-Side Access Control Policy Engine: Co-designed the company's IAM Policy Language (IPL), a custom YAML-based DSL serving as the server-side ACL layer seamlessly integrated across 600+ legacy IAM APIs. Delivered on an accelerated two-month timeline, pre-validating policies via JEXL at build-time to eliminate runtime overhead and ensure rapid, reliable policy enforcement.",
   "High-Scale Identity Provisioning & Concurrency: Revamped Zoho's underutilized Groups module into a core cross-product access and sharing platform serving 10M+ users while resolving 100+ critical bugs. Engineered a dynamic rule-based membership framework enabling automated security policy application, soft-delete group recovery, and lifecycle expiration, backed by rigorous concurrency and thread-safety controls for bulk data processing and mid-population joins.",
   "Low-Latency Resilient API Migration: Led architectural overhaul of the UnifiedGroups schema across 100+ legacy RESTful backend services handling 15M daily calls to support dynamic membership and extended group capabilities. Applied idempotent design principles to guarantee zero downtime and optimal service performance.",
@@ -115,7 +124,7 @@ const DEFAULT_PROJECTS = [
     date: "05/2026 - Present",
     bullets: [
       "Developed an experimental multi-agent orchestration framework prototype using LangChain4j and Java to automate enterprise infrastructure tasks through natural language.",
-      "Integrated LLM-driven execution flows to securely invoke backend APIs for automated session management and group creation workflows.",
+      "Integrated LLM-driven execution flows to invoke IAM backend APIs across operations (e.g., session management, group creation) via natural language policies.",
     ],
     tech: "Java, LangChain4j, Zoho IAM APIs",
   },
@@ -318,7 +327,7 @@ function sortCoreSkillsByMatch(skillLines, matchedCore) {
   });
 }
 
-function analyzeJd(text) {
+function analyzeJd(text, instructions = "") {
   const matchedCore = Object.entries(CORE_SKILLS)
     .filter(([, cfg]) => cfg.res.some((r) => r.test(text)))
     .map(([name]) => name);
@@ -330,7 +339,14 @@ function analyzeJd(text) {
   const forbiddenFound = Object.entries(FORBIDDEN_TERMS)
     .filter(([, r]) => {
       r.lastIndex = 0;
-      return r.test(text);
+      const inJd = r.test(text);
+      if (!inJd) return false;
+      // Loosen guardrail only if explicitly requested in the separate Custom Instructions tab
+      if (instructions) {
+        r.lastIndex = 0;
+        if (r.test(instructions)) return false;
+      }
+      return true;
     })
     .map(([name]) => name);
 
@@ -387,13 +403,18 @@ async function tailorWithGemini(
   pad,
   previousDraft
 ) {
+  const hasCustomInstructions = Boolean(instructions && instructions.trim());
   const systemPrompt = `You are a strict, zero-hallucination ATS resume tailoring engine AND instruction bot for Arvind B S (Backend Engineer with 4+ years of experience at Zoho).
 Rules:
-1. NEVER include any term from FORBIDDEN_TERMS (even if asked in custom instructions).
+1. ${
+    hasCustomInstructions
+      ? "Do NOT include terms from FORBIDDEN_TERMS unless the user EXPLICITLY requests them in CUSTOM_INSTRUCTIONS. Explicit CUSTOM_INSTRUCTIONS override FORBIDDEN_TERMS."
+      : "NEVER include any term from FORBIDDEN_TERMS."
+  }
 2. NEVER use the word "Lead" in headline or summary (position him as "Backend Engineer" or "Senior Backend Engineer" if Senior).
 3. Keep exposure items (Kafka, PostgreSQL (pgvector), Spring Boot, Redis, RAG, LangChain4j, Docker) strictly framed as exposure, never hands-on/production in summary.
 4. Preserve all 7 Zoho experience pillars from the scratchpad (reordered so the top 2 match the JD), UNLESS CUSTOM_INSTRUCTIONS explicitly asks to edit, condense, or restructure specific bullets.
-5. HIGHEST PRIORITY (within rules 1-3): Carefully execute CUSTOM_INSTRUCTIONS. If CUSTOM_INSTRUCTIONS asks to reconstruct a project, change framing, highlight a specific architecture, or revise CURRENT_DRAFT, make clear, visible edits to the corresponding fields in your JSON output.
+5. HIGHEST PRIORITY: Carefully execute CUSTOM_INSTRUCTIONS when provided. If CUSTOM_INSTRUCTIONS asks to reconstruct a project, change framing, highlight a specific architecture, or revise CURRENT_DRAFT, make clear, visible edits to the corresponding fields in your JSON output.
 6. Keep total resume length crisp so it fits cleanly on 1 single A4 page.`;
 
   const draftSection = previousDraft
@@ -520,7 +541,7 @@ previewBtn.addEventListener("click", async () => {
   const instructions = instructionsInput.value.trim();
   const model = modelSelect ? modelSelect.value : "gemini-3.5-flash-lite";
 
-  const audit = analyzeJd(`${role}\n${jd}`);
+  const audit = analyzeJd(`${role}\n${jd}`, instructions);
   let headline = DEFAULT_HEADLINE;
   let summary = DEFAULT_SUMMARY;
   let skillLines = sortCoreSkillsByMatch([...DEFAULT_SKILL_LINES], audit.matchedCore);
